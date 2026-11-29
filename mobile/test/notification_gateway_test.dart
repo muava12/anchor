@@ -33,6 +33,19 @@ void main() {
       expect(details.channelName, 'Pinned notes');
     });
 
+    test('both tiers use the anchor small icon', () {
+      // The small icon is masked to alpha by Android. The old glyph carried
+      // the notebook outline, which reads as a calendar at 24dp, so both
+      // tiers point at the anchor-only vector.
+      for (final tier in [
+        NotificationTier.important,
+        NotificationTier.silent,
+      ]) {
+        final details = LocalNotificationGateway.detailsForTier(tier, english);
+        expect(details.icon, 'ic_stat_anchor', reason: '$tier');
+      }
+    });
+
     test('channel names and descriptions come from l10n', () {
       expect(english.reminderChannelName, 'Reminders');
       expect(english.reminderChannelDescription, isNotEmpty);

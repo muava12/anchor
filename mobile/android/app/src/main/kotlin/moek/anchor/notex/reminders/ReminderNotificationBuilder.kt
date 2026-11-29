@@ -61,7 +61,7 @@ object ReminderNotificationBuilder {
         val fullScreen = PendingIntent.getActivity(context, id * 2 + 1, sheet, flags)
 
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_reminder)
+            .setSmallIcon(R.drawable.ic_stat_anchor)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))

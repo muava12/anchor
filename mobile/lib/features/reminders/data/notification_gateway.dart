@@ -151,7 +151,7 @@ class LocalNotificationGateway implements NotificationGateway {
       priority: important ? Priority.max : Priority.min,
       playSound: important,
       // Must be a flat vector: Android masks the icon to alpha.
-      icon: 'ic_stat_reminder',
+      icon: 'ic_stat_anchor',
       color: AnchorTokens.colorBrandOrange,
       styleInformation: bigText == null
           ? null
