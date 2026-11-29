@@ -17,13 +17,18 @@ import '../../domain/journal_stats.dart';
 /// year has an entry on today's month-day: it names the day's entry count and
 /// how many years ago it was written.
 class JournalStatsRow extends StatelessWidget {
-  const JournalStatsRow({super.key, required this.days});
+  const JournalStatsRow({super.key, required this.days, this.now});
 
   final List<JournalDay> days;
 
+  /// The moment the row treats as now. Defaults to the device clock; tests
+  /// pass a fixed day, because the streak badge, the throwback copy and the
+  /// today line are all relative to it.
+  final DateTime? now;
+
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
+    final now = this.now ?? DateTime.now();
     final streak = journalStreakOf(days, now);
     final throwback = journalThrowbackOf(days, now);
 

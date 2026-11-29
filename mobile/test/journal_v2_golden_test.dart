@@ -169,12 +169,15 @@ void main() {
   testWidgets('journal stats row: streak + on-this-day + throwback', (
     tester,
   ) async {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+    // Pinned: the streak badge, the throwback line and the today line all
+    // follow the clock, so an unpinned day changes this image every day and
+    // the golden fails on its own.
+    final today = DateTime(2026, 11, 25);
     await _pumpPhone(
       tester,
       SliverToBoxAdapter(
         child: JournalStatsRow(
+          now: today,
           days: [
             JournalDay(day: today, entries: [_entry()]),
             JournalDay(
@@ -262,12 +265,15 @@ void main() {
   });
 
   testWidgets('journal stats row (dark)', (tester) async {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+    // Pinned: the streak badge, the throwback line and the today line all
+    // follow the clock, so an unpinned day changes this image every day and
+    // the golden fails on its own.
+    final today = DateTime(2026, 11, 25);
     await _pumpPhone(
       tester,
       SliverToBoxAdapter(
         child: JournalStatsRow(
+          now: today,
           days: [
             JournalDay(day: today, entries: [_entry()]),
             JournalDay(
