@@ -1158,7 +1158,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderActionClose => 'Close';
 
   @override
-  String get reminderDoneToast => 'Selesai';
+  String get reminderDoneToast => 'Done';
 
   @override
   String get snoozeSheetTitle => 'Snooze';
