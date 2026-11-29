@@ -2047,7 +2047,7 @@ abstract class AppLocalizations {
   /// Toast shown when a reminder is marked done from the background.
   ///
   /// In en, this message translates to:
-  /// **'Selesai'**
+  /// **'Done'**
   String get reminderDoneToast;
 
   /// Title of the snooze sheet.

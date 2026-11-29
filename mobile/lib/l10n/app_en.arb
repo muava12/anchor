@@ -1580,7 +1580,7 @@
   "@reminderActionClose": {
     "description": "Label of the close button on the full-screen reminder sheet. Slides the sheet down; the banner stays."
   },
-  "reminderDoneToast": "Selesai",
+  "reminderDoneToast": "Done",
   "@reminderDoneToast": {
     "description": "Toast shown when a reminder is marked done from the background."
   },
