@@ -94,7 +94,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('How often Anchor makes an automatic backup'),
+      find.text('How often Notesx makes an automatic backup'),
       findsOneWidget,
     );
     // Quick-pick chips only on the period dialog.
@@ -119,7 +119,7 @@ void main() {
 
     expect(fake!.periodCalls, [1]);
     expect(
-      find.text('How often Anchor makes an automatic backup'),
+      find.text('How often Notesx makes an automatic backup'),
       findsNothing, // dialog closed
     );
   });

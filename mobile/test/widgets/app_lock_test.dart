@@ -138,7 +138,7 @@ void main() {
     );
 
     expect(find.byType(AppLockScreen), findsOneWidget);
-    expect(find.text('Anchor is locked'), findsOneWidget);
+    expect(find.text('Notesx is locked'), findsOneWidget);
     expect(auth.calls, 1);
   });
 

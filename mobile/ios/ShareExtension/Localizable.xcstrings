@@ -80,7 +80,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign in to Anchor to save what you share."
+            "value": "Sign in to Notesx to save what you share."
           }
         }
       }
@@ -92,7 +92,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "There’s nothing here that Anchor can save."
+            "value": "There’s nothing here that Notesx can save."
           }
         }
       }
@@ -131,13 +131,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "1 file can’t be added. Anchor adds pictures and audio."
+                  "value": "1 file can’t be added. Notesx adds pictures and audio."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld files can’t be added. Anchor adds pictures and audio."
+                  "value": "%lld files can’t be added. Notesx adds pictures and audio."
                 }
               }
             }

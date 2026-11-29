@@ -284,7 +284,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authWelcomeBack => 'Welcome back';
 
   @override
-  String get authSignInToAnchor => 'Sign in to continue to Anchor.';
+  String get authSignInToAnchor => 'Sign in to continue to Notesx.';
 
   @override
   String authSignInTo(String server) {
@@ -296,7 +296,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'You’re offline. Connect to the internet to sign in.';
 
   @override
-  String get authNewToAnchor => 'New to Anchor?';
+  String get authNewToAnchor => 'New to Notesx?';
 
   @override
   String get authCreateAnAccount => 'Create an account';
@@ -325,7 +325,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String authWelcomeName(String name) {
-    return 'Welcome to Anchor, $name';
+    return 'Welcome to Notesx, $name';
   }
 
   @override
@@ -451,7 +451,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serverTitle => 'Server';
 
   @override
-  String get serverWelcome => 'Welcome to Anchor';
+  String get serverWelcome => 'Welcome to Notesx';
 
   @override
   String get serverSubtitle => 'Enter your server address to get started.';
@@ -473,7 +473,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get serverSelfSignedWarning =>
-      'Use only with a server you manage. Anchor can’t verify its identity.';
+      'Use only with a server you manage. Notesx can’t verify its identity.';
 
   @override
   String get serverCustomHeaders => 'Custom headers';
@@ -529,13 +529,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serverHeaderInvalidValue => 'Enter a valid header value.';
 
   @override
-  String get serverHeaderReserved => 'Anchor sets this header itself.';
+  String get serverHeaderReserved => 'Notesx sets this header itself.';
 
   @override
   String get serverHeaderDuplicate => 'This header is already added.';
 
   @override
-  String get serverSelfHosted => 'Anchor requires a self-hosted server.';
+  String get serverSelfHosted => 'Notesx requires a self-hosted server.';
 
   @override
   String get serverEnterAddress => 'Enter a server address.';
@@ -549,7 +549,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String serverNotAnchor(String host) {
-    return '$host isn’t an Anchor server. Check the address.';
+    return '$host isn’t a Notesx server. Check the address.';
   }
 
   @override
@@ -644,7 +644,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAppLockHelp =>
-      'Ask for your fingerprint, face or screen lock each time Anchor opens.';
+      'Ask for your fingerprint, face or screen lock each time Notesx opens.';
 
   @override
   String get settingsLockGrace => 'Re-lock after';
@@ -662,7 +662,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get appLockTitle => 'Anchor is locked';
+  String get appLockTitle => 'Notesx is locked';
 
   @override
   String get appLockSubtitle => 'Unlock to read your notes.';
@@ -792,7 +792,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLogsHelp => 'Activity details for troubleshooting';
 
   @override
-  String get settingsSupport => 'Support Anchor';
+  String get settingsSupport => 'Support Notesx';
 
   @override
   String get settingsSupportHelp => 'Buy the developer a coffee';
@@ -822,11 +822,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsAppVersion(String version) {
-    return 'Anchor $version';
+    return 'Notesx $version';
   }
 
   @override
-  String get settingsAppNameShort => 'Anchor';
+  String get settingsAppNameShort => 'Notesx';
 
   @override
   String get settingsTagline => 'Your thoughts, secured.';
@@ -1097,7 +1097,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderNotifyMessage =>
-      'Anchor needs permission to send notifications so your reminders can ring on this phone.';
+      'Notesx needs permission to send notifications so your reminders can ring on this phone.';
 
   @override
   String get reminderExactTitle => 'Allow exact alarms?';
@@ -1380,21 +1380,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncServerOutdatedMessage =>
-      'Your Anchor server is too old to sync with this app. Update the server to continue.';
+      'Your Notesx server is too old to sync with this app. Update the server to continue.';
 
   @override
-  String get syncAppOutdatedLead => 'Update Anchor.';
+  String get syncAppOutdatedLead => 'Update Notesx.';
 
   @override
   String get syncAppOutdatedText =>
       'This app is too old to sync with your server.';
 
   @override
-  String get syncAppOutdatedTitle => 'Update Anchor';
+  String get syncAppOutdatedTitle => 'Update Notesx';
 
   @override
   String get syncAppOutdatedMessage =>
-      'This app is too old to sync with your Anchor server. Update the app to continue.';
+      'This app is too old to sync with your Notesx server. Update the app to continue.';
 
   @override
   String syncPausedMessage(String reason) {
@@ -2629,7 +2629,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addAudioFormats =>
-      'Anchor supports MP3, WAV, M4A, OGG and AAC audio';
+      'Notesx supports MP3, WAV, M4A, OGG and AAC audio';
 
   @override
   String get addPhotoUnsupported =>
@@ -2924,13 +2924,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get shareSignIn => 'Sign in to Anchor to save what you share.';
+  String get shareSignIn => 'Sign in to Notesx to save what you share.';
 
   @override
-  String get shareOpenApp => 'Open Anchor';
+  String get shareOpenApp => 'Open Notesx';
 
   @override
-  String get shareNothing => 'There’s nothing here that Anchor can save.';
+  String get shareNothing => 'There’s nothing here that Notesx can save.';
 
   @override
   String shareNotAdded(int count) {
@@ -2948,8 +2948,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count files can’t be added. Anchor adds pictures and audio.',
-      one: '1 file can’t be added. Anchor adds pictures and audio.',
+      other: '$count files can’t be added. Notesx adds pictures and audio.',
+      one: '1 file can’t be added. Notesx adds pictures and audio.',
     );
     return '$_temp0';
   }
@@ -3036,7 +3036,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupMonthly => 'Monthly';
 
   @override
-  String get backupPeriodDesc => 'How often Anchor makes an automatic backup';
+  String get backupPeriodDesc => 'How often Notesx makes an automatic backup';
 
   @override
   String get backupKeepDesc =>
@@ -3087,7 +3087,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restoreWrongPassword => 'Wrong password';
 
   @override
-  String get restoreBadFile => 'This file is not an Anchor backup';
+  String get restoreBadFile => 'This file is not a Notesx backup';
 
   @override
   String get commonReplace => 'Replace';
