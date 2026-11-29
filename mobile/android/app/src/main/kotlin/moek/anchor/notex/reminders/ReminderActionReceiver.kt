@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
 import androidx.core.app.NotificationManagerCompat
+import moek.anchor.notex.R
 
 /**
  * Receives reminder action intents (Done / Dismiss) fired from the
@@ -63,7 +64,11 @@ class ReminderActionReceiver : android.content.BroadcastReceiver() {
 
         if (type == "done") {
             Handler(Looper.getMainLooper()).post {
-                Toast.makeText(context, "Selesai", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.reminder_toast_done),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
     }
