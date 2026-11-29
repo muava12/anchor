@@ -117,12 +117,13 @@ class SnoozeReminderActivity : Activity() {
         tag = intent?.getStringExtra(EXTRA_TAG) ?: ""
 
         // Subtitle: "<title>" + " · repeats <recurrence>" when it recurs.
+        // Every visible piece comes from res/values/strings.xml.
         val subtitle = findViewById<TextView>(R.id.snooze_subtitle)
         subtitle.text = buildString {
             if (title.isNotEmpty()) append(title)
             if (recurrence != RECURRANCE_NONE) {
-                if (isNotEmpty()) append(" · ")
-                append("repeats ").append(recurrence)
+                if (isNotEmpty()) append(getString(R.string.snooze_subtitle_separator))
+                append(getString(R.string.snooze_subtitle_repeats, recurrence))
             }
         }
         subtitle.visibility = if (subtitle.text.isEmpty()) View.GONE else View.VISIBLE

@@ -44,4 +44,8 @@
     <string name="snooze_cancel">Cancel</string>
     <string name="snooze_drag_hint">Drag down to close</string>
     <string name="snooze_toast_snoozed">Snoozed until %1$s</string>
+    <!-- Snooze sheet subtitle: the note title, then snooze_subtitle_separator
+         and snooze_subtitle_repeats when the reminder recurs. -->
+    <string name="snooze_subtitle_separator">" · "</string>
+    <string name="snooze_subtitle_repeats">repeats %1$s</string>
 </resources>
