@@ -201,14 +201,15 @@ class FullScreenReminderActivity : Activity() {
     }
 
     /**
-     * The header meta line: "Anchor", then the reminder's scheduled time and
-     * the note's first tag when the native stack carried them, e.g.
-     * "Anchor · 3:40 AM · #journal". Time is formatted in the device's zone
-     * and locale so every fire path (original, escalation, snooze re-fire)
-     * reads the same.
+     * The header meta line: the app name, then the reminder's scheduled time
+     * and the note's first tag when the native stack carried them, e.g.
+     * "Notesx · 3:40 AM · #journal". Every visible piece comes from
+     * res/values/strings.xml. Time is formatted in the device's zone and
+     * locale so every fire path (original, escalation, snooze re-fire) reads
+     * the same.
      */
     private fun headerMeta(): String {
-        val parts = mutableListOf("Anchor")
+        val parts = mutableListOf(getString(R.string.app_name))
         if (atMillis > 0L) {
             val locale = resources.configuration.locale ?: java.util.Locale.getDefault()
             parts.add(
@@ -216,8 +217,10 @@ class FullScreenReminderActivity : Activity() {
                     .format(java.util.Date(atMillis))
             )
         }
-        if (tag.isNotBlank()) parts.add("#" + tag.removePrefix("#"))
-        return parts.joinToString(" · ")
+        if (tag.isNotBlank()) {
+            parts.add(getString(R.string.reminder_header_tag, tag.removePrefix("#")))
+        }
+        return parts.joinToString(getString(R.string.reminder_header_separator))
     }
 
     private fun slideSheetUp() {
