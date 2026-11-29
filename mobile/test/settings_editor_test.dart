@@ -303,7 +303,7 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     await pumpSettings(tester);
 
-    final support = find.text('Support Anchor', skipOffstage: false);
+    final support = find.text('Support Notesx', skipOffstage: false);
     await tester.scrollUntilVisible(support, 200);
 
     expect(support, findsOneWidget);
@@ -314,7 +314,7 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     await pumpSettings(tester);
 
-    expect(find.text('Support Anchor', skipOffstage: false), findsNothing);
+    expect(find.text('Support Notesx', skipOffstage: false), findsNothing);
     debugDefaultTargetPlatformOverride = null;
   });
 

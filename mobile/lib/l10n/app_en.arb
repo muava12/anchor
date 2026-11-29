@@ -370,7 +370,7 @@
   "@authWelcomeBack": {
     "description": "Title of the sign-in page."
   },
-  "authSignInToAnchor": "Sign in to continue to Anchor.",
+  "authSignInToAnchor": "Sign in to continue to Notesx.",
   "@authSignInToAnchor": {
     "description": "Under the sign-in page title when no server address is shown."
   },
@@ -388,7 +388,7 @@
   "@authOfflineSignIn": {
     "description": "Notice at the top of the sign-in form while the phone is offline."
   },
-  "authNewToAnchor": "New to Anchor?",
+  "authNewToAnchor": "New to Notesx?",
   "@authNewToAnchor": {
     "description": "Followed by the link “Create an account”."
   },
@@ -424,7 +424,7 @@
   "@authAlreadyHaveAccount": {
     "description": "Followed by the link “Sign in”."
   },
-  "authWelcomeName": "Welcome to Anchor, {name}",
+  "authWelcomeName": "Welcome to Notesx, {name}",
   "@authWelcomeName": {
     "description": "Message after creating an account. {name} is the person’s first name.",
     "placeholders": {
@@ -594,7 +594,7 @@
   "@serverTitle": {
     "description": "Name of the server page, read by screen readers."
   },
-  "serverWelcome": "Welcome to Anchor",
+  "serverWelcome": "Welcome to Notesx",
   "@serverWelcome": {
     "description": "Title of the first page, where the person enters their server address."
   },
@@ -622,7 +622,7 @@
   "@serverSelfSigned": {
     "description": "Switch that lets the app trust a server certificate it can’t verify."
   },
-  "serverSelfSignedWarning": "Use only with a server you manage. Anchor can’t verify its identity.",
+  "serverSelfSignedWarning": "Use only with a server you manage. Notesx can’t verify its identity.",
   "@serverSelfSignedWarning": {
     "description": "Warning under the self-signed certificates switch while it’s on."
   },
@@ -702,7 +702,7 @@
   "@serverHeaderInvalidValue": {
     "description": "Error under a custom header’s value field when the value has characters a header can’t carry."
   },
-  "serverHeaderReserved": "Anchor sets this header itself.",
+  "serverHeaderReserved": "Notesx sets this header itself.",
   "@serverHeaderReserved": {
     "description": "Error under a custom header’s name field when the app already sends a header with that name, such as Authorization. Keep it short: it sits under a narrow field."
   },
@@ -710,7 +710,7 @@
   "@serverHeaderDuplicate": {
     "description": "Error under a custom header’s name field when an earlier header has the same name. Keep it short: it sits under a narrow field."
   },
-  "serverSelfHosted": "Anchor requires a self-hosted server.",
+  "serverSelfHosted": "Notesx requires a self-hosted server.",
   "@serverSelfHosted": {
     "description": "Note at the bottom of the server page: Anchor has no shared public server."
   },
@@ -726,7 +726,7 @@
   "@serverConnectFailed": {
     "description": "Error at the top of the server page when connecting fails for an unknown reason."
   },
-  "serverNotAnchor": "{host} isn’t an Anchor server. Check the address.",
+  "serverNotAnchor": "{host} isn’t a Notesx server. Check the address.",
   "@serverNotAnchor": {
     "description": "Error when the address answers but isn’t an Anchor server.",
     "placeholders": {
@@ -880,7 +880,7 @@
   "@settingsAppLock": {
     "description": "Switch in Settings that covers the notes until the device authenticates the person."
   },
-  "settingsAppLockHelp": "Ask for your fingerprint, face or screen lock each time Anchor opens.",
+  "settingsAppLockHelp": "Ask for your fingerprint, face or screen lock each time Notesx opens.",
   "@settingsAppLockHelp": {
     "description": "Under the app lock switch: what turning it on does."
   },
@@ -900,7 +900,7 @@
   "@settingsLockGraceMinutes": {
     "description": "Re-lock choice for a number of minutes."
   },
-  "appLockTitle": "Anchor is locked",
+  "appLockTitle": "Notesx is locked",
   "@appLockTitle": {
     "description": "Heading of the cover shown over the notes while the app lock is on."
   },
@@ -1064,7 +1064,7 @@
   "@settingsLogsHelp": {
     "description": "Under the Logs row in Settings."
   },
-  "settingsSupport": "Support Anchor",
+  "settingsSupport": "Support Notesx",
   "@settingsSupport": {
     "description": "Row in Settings that opens a web page to donate to the developer."
   },
@@ -1120,7 +1120,7 @@
       }
     }
   },
-  "settingsAppVersion": "Anchor {version}",
+  "settingsAppVersion": "Notesx {version}",
   "@settingsAppVersion": {
     "description": "The app’s name and version at the bottom of Settings.",
     "placeholders": {
@@ -1130,7 +1130,7 @@
       }
     }
   },
-  "settingsAppNameShort": "Anchor",
+  "settingsAppNameShort": "Notesx",
   "@settingsAppNameShort": {
     "description": "The app’s short name, at the top of the menu and the bottom of Settings."
   },
@@ -1504,7 +1504,7 @@
   "@reminderNotifyTitle": {
     "description": "Title of the dialog shown before the phone asks for notification permission."
   },
-  "reminderNotifyMessage": "Anchor needs permission to send notifications so your reminders can ring on this phone.",
+  "reminderNotifyMessage": "Notesx needs permission to send notifications so your reminders can ring on this phone.",
   "@reminderNotifyMessage": {
     "description": "Message of the dialog shown before the phone asks for notification permission."
   },
@@ -1888,11 +1888,11 @@
   "@syncServerOutdatedTitle": {
     "description": "Title of the dialog explaining that the server is too old for this app."
   },
-  "syncServerOutdatedMessage": "Your Anchor server is too old to sync with this app. Update the server to continue.",
+  "syncServerOutdatedMessage": "Your Notesx server is too old to sync with this app. Update the server to continue.",
   "@syncServerOutdatedMessage": {
     "description": "Message of the dialog explaining that the server is too old for this app."
   },
-  "syncAppOutdatedLead": "Update Anchor.",
+  "syncAppOutdatedLead": "Update Notesx.",
   "@syncAppOutdatedLead": {
     "description": "Bold lead of a warning when the app is too old, also used after “Sync is paused.” in Settings."
   },
@@ -1900,11 +1900,11 @@
   "@syncAppOutdatedText": {
     "description": "Follows the bold “Update Anchor.” in a warning at the top of the notes list."
   },
-  "syncAppOutdatedTitle": "Update Anchor",
+  "syncAppOutdatedTitle": "Update Notesx",
   "@syncAppOutdatedTitle": {
     "description": "Title of the dialog explaining that the app is too old for the server."
   },
-  "syncAppOutdatedMessage": "This app is too old to sync with your Anchor server. Update the app to continue.",
+  "syncAppOutdatedMessage": "This app is too old to sync with your Notesx server. Update the app to continue.",
   "@syncAppOutdatedMessage": {
     "description": "Message of the dialog explaining that the app is too old for the server."
   },
@@ -3577,7 +3577,7 @@
   "@addToNote": {
     "description": "Title of the sheet with options to add a picture or audio to a note."
   },
-  "addAudioFormats": "Anchor supports MP3, WAV, M4A, OGG and AAC audio",
+  "addAudioFormats": "Notesx supports MP3, WAV, M4A, OGG and AAC audio",
   "@addAudioFormats": {
     "description": "Toast when the picked audio file is a type the app can’t play."
   },
@@ -3961,15 +3961,15 @@
       }
     }
   },
-  "shareSignIn": "Sign in to Anchor to save what you share.",
+  "shareSignIn": "Sign in to Notesx to save what you share.",
   "@shareSignIn": {
     "description": "Shown in the sheet that opens when something is shared to Anchor from another app while no one is signed in."
   },
-  "shareOpenApp": "Open Anchor",
+  "shareOpenApp": "Open Notesx",
   "@shareOpenApp": {
     "description": "Button in that sheet, beside Cancel, that opens the app to sign in."
   },
-  "shareNothing": "There’s nothing here that Anchor can save.",
+  "shareNothing": "There’s nothing here that Notesx can save.",
   "@shareNothing": {
     "description": "Shown in the share sheet when what another app shared has nothing Anchor can keep."
   },
@@ -3982,7 +3982,7 @@
       }
     }
   },
-  "shareUnsupported": "{count, plural, =1{1 file can’t be added. Anchor adds pictures and audio.} other{{count} files can’t be added. Anchor adds pictures and audio.}}",
+  "shareUnsupported": "{count, plural, =1{1 file can’t be added. Notesx adds pictures and audio.} other{{count} files can’t be added. Notesx adds pictures and audio.}}",
   "@shareUnsupported": {
     "description": "Shown below the new note in the share sheet when shared files are of a kind Anchor doesn’t keep, such as a video or a PDF.",
     "placeholders": {
@@ -4106,7 +4106,7 @@
   "@backupMonthly": {
     "description": "Quick-pick chip in the backup-period dialog; selects 30 days."
   },
-  "backupPeriodDesc": "How often Anchor makes an automatic backup",
+  "backupPeriodDesc": "How often Notesx makes an automatic backup",
   "@backupPeriodDesc": {
     "description": "Supporting line under the title in the backup-period dialog."
   },
@@ -4180,7 +4180,7 @@
   "@restoreWrongPassword": {
     "description": "Shown when the backup password does not open the file"
   },
-  "restoreBadFile": "This file is not an Anchor backup",
+  "restoreBadFile": "This file is not a Notesx backup",
   "@restoreBadFile": {
     "description": "Shown when the picked file cannot be read"
   },

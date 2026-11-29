@@ -129,12 +129,12 @@ void main() {
       'skipped': {'unsupported': 2},
     });
     expect(
-      find.text('2 files can’t be added. Anchor adds pictures and audio.'),
+      find.text('2 files can’t be added. Notesx adds pictures and audio.'),
       findsOneWidget,
     );
   });
 
-  testWidgets('with nothing Anchor can keep, it says so and only closes', (
+  testWidgets('with nothing Notesx can keep, it says so and only closes', (
     tester,
   ) async {
     await show(tester, {
@@ -157,10 +157,10 @@ void main() {
     await show(tester, {'text': 'Hello'}, context: const ShareContext());
 
     expect(
-      find.text('Sign in to Anchor to save what you share.'),
+      find.text('Sign in to Notesx to save what you share.'),
       findsOneWidget,
     );
-    await tester.tap(find.text('Open Anchor'));
+    await tester.tap(find.text('Open Notesx'));
     expect(openedApp, 1);
     expect(saved, isEmpty);
   });

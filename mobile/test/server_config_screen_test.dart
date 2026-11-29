@@ -57,7 +57,7 @@ void main() {
     await pumpApp(tester, const ServerConfigScreen());
 
     expect(find.byType(HarborIllustration), findsOneWidget);
-    expect(find.text('Welcome to Anchor'), findsOneWidget);
+    expect(find.text('Welcome to Notesx'), findsOneWidget);
     expect(find.text('Continue'), findsOneWidget);
     expect(find.byType(PageBackButton), findsNothing);
     expect(addressOf(tester), isEmpty);
@@ -85,7 +85,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.byType(HarborIllustration), findsOneWidget);
-    expect(find.text('Welcome to Anchor'), findsOneWidget);
+    expect(find.text('Welcome to Notesx'), findsOneWidget);
     expect(find.text('Continue'), findsOneWidget);
     expect(find.byType(PageBackButton), findsOneWidget);
     expect(addressOf(tester), 'anchor.example.com');
@@ -156,7 +156,7 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Anchor sets this header itself.'), findsOneWidget);
+    expect(find.text('Notesx sets this header itself.'), findsOneWidget);
     expect(find.text('This header is already added.'), findsOneWidget);
   });
 

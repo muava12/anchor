@@ -58,7 +58,7 @@ void main() {
     test('tells the side that is behind to update', () {
       expect(
         compatibilityMessagesOf(SyncCompatibility.appOutdated, _english)!.lead,
-        'Update Anchor.',
+        'Update Notesx.',
       );
       expect(
         compatibilityMessagesOf(
