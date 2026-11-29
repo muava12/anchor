@@ -34,6 +34,9 @@ class FullScreenReminderActivity : Activity() {
         const val EXTRA_AT_MILLIS = "at_millis"
         const val EXTRA_TAG = "tag"
 
+        /** The `when` the card was posted with; identifies the occurrence. */
+        const val EXTRA_POSTED_WHEN = "posted_when"
+
         /**
          * Shared sheet intent: the extras every reminder sheet needs, in
          * one place, so the notification builder, a future re-fire path
@@ -48,6 +51,7 @@ class FullScreenReminderActivity : Activity() {
             recurrence: String,
             atMillis: Long = 0L,
             tag: String = "",
+            postedWhen: Long = 0L,
         ): Intent = Intent(context, FullScreenReminderActivity::class.java).apply {
             putExtra(EXTRA_NOTE_ID, noteId)
             putExtra(EXTRA_TITLE, title)
@@ -56,6 +60,7 @@ class FullScreenReminderActivity : Activity() {
             putExtra(SnoozeReminderActivity.EXTRA_RECURRANCE, recurrence)
             putExtra(EXTRA_AT_MILLIS, atMillis)
             putExtra(EXTRA_TAG, tag)
+            putExtra(EXTRA_POSTED_WHEN, postedWhen)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
     }
@@ -72,6 +77,7 @@ class FullScreenReminderActivity : Activity() {
     private var recurrence = ""
     private var atMillis = 0L
     private var tag = ""
+    private var postedWhen = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -170,12 +176,28 @@ class FullScreenReminderActivity : Activity() {
         recurrence = intent.getStringExtra(SnoozeReminderActivity.EXTRA_RECURRANCE) ?: ""
         atMillis = intent.getLongExtra(EXTRA_AT_MILLIS, 0L)
         tag = intent.getStringExtra(EXTRA_TAG) ?: ""
+        postedWhen = intent.getLongExtra(EXTRA_POSTED_WHEN, 0L)
 
         findViewById<TextView>(R.id.fsi_header_meta).text = headerMeta()
         findViewById<TextView>(R.id.fsi_title).text = title
         val fsiBody = findViewById<TextView>(R.id.fsi_body)
         fsiBody.text = body
         fsiBody.visibility = if (body.isEmpty()) View.GONE else View.VISIBLE
+
+        // The sheet is up, so the reminder card must still be in the shade
+        // when the user closes it: some devices drop the card on the
+        // full-screen launch. Silent, and a no-op when the card is there.
+        ReminderNotificationBuilder.keepPosted(
+            context = this,
+            id = notificationId,
+            noteId = noteId,
+            title = title,
+            body = body,
+            recurrence = recurrence,
+            postedWhen = postedWhen,
+            atMillis = atMillis,
+            tag = tag,
+        )
     }
 
     /**

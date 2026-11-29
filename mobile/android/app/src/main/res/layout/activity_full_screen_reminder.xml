@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Full-screen reminder sheet. Translucent activity, bottom-anchored solid
      surface card. Content-first / flat, per the Doop "Reminder — Sheet flat"
-     frame: header (accent bell + app meta), bold title, muted body, then four
-     full-width icon+label actions with generous spacing. No dim overlay. -->
+     frame: header (accent bell + app meta), bold title, muted body, then five
+     full-width icon+label actions. Every action row takes its height and its
+     gap from Widget.FsiActionRow, so the rows are evenly spaced by
+     construction. No dim overlay. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -75,168 +77,82 @@
             android:textColor="@color/fsi_muted"
             android:textSize="13.5sp" />
 
-        <!-- Actions -->
+        <!-- Actions. The 4dp top margin plus the row gap gives the same 16dp
+             that separates the text above, so the first row does not stand
+             apart from the rest. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="4dp"
             android:orientation="vertical">
 
             <LinearLayout
                 android:id="@+id/btn_open_note"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="?android:attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:minHeight="44dp"
-                android:orientation="horizontal"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp">
+                style="@style/Widget.FsiActionRow">
 
                 <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:contentDescription="@null"
+                    style="@style/Widget.FsiActionIcon"
                     android:src="@drawable/ic_fsi_open_note" />
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:fontFamily="@font/dm_sans"
-                    android:fontVariationSettings="'wght' 500"
+                    style="@style/Widget.FsiActionLabel"
                     android:text="@string/fsi_action_open_note"
-                    android:textColor="@color/fsi_text"
-                    android:textSize="13.5sp"
                     tools:ignore="NewApi" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/btn_mark_done"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="?android:attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:minHeight="44dp"
-                android:orientation="horizontal"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp">
+                style="@style/Widget.FsiActionRow">
 
                 <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:contentDescription="@null"
+                    style="@style/Widget.FsiActionIcon"
                     android:src="@drawable/ic_fsi_check" />
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:fontFamily="@font/dm_sans"
-                    android:fontVariationSettings="'wght' 500"
+                    style="@style/Widget.FsiActionLabel"
                     android:text="@string/fsi_action_done"
-                    android:textColor="@color/fsi_text"
-                    android:textSize="13.5sp"
                     tools:ignore="NewApi" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/btn_dismiss"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:background="?android:attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:minHeight="44dp"
-                android:orientation="horizontal"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp">
+                style="@style/Widget.FsiActionRow">
 
                 <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:contentDescription="@null"
+                    style="@style/Widget.FsiActionIcon"
                     android:src="@drawable/ic_fsi_bell_off" />
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:fontFamily="@font/dm_sans"
-                    android:fontVariationSettings="'wght' 500"
+                    style="@style/Widget.FsiActionLabel"
                     android:text="@string/fsi_action_dismiss"
-                    android:textColor="@color/fsi_text"
-                    android:textSize="13.5sp"
                     tools:ignore="NewApi" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/btn_snooze"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:background="?android:attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:minHeight="44dp"
-                android:orientation="horizontal"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp">
+                style="@style/Widget.FsiActionRow">
 
                 <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:contentDescription="@null"
+                    style="@style/Widget.FsiActionIcon"
                     android:src="@drawable/ic_fsi_bell" />
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:fontFamily="@font/dm_sans"
-                    android:fontVariationSettings="'wght' 500"
+                    style="@style/Widget.FsiActionLabel"
                     android:text="@string/fsi_action_snooze"
-                    android:textColor="@color/fsi_text"
-                    android:textSize="13.5sp"
                     tools:ignore="NewApi" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/btn_close"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:background="?android:attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:minHeight="44dp"
-                android:orientation="horizontal"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp">
+                style="@style/Widget.FsiActionRow">
 
                 <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:contentDescription="@null"
+                    style="@style/Widget.FsiActionIcon"
                     android:src="@drawable/ic_fsi_arrow_down" />
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:fontFamily="@font/dm_sans"
-                    android:fontVariationSettings="'wght' 500"
+                    style="@style/Widget.FsiActionLabel"
                     android:text="@string/fsi_action_close"
-                    android:textColor="@color/fsi_text"
-                    android:textSize="13.5sp"
                     tools:ignore="NewApi" />
             </LinearLayout>
         </LinearLayout>
