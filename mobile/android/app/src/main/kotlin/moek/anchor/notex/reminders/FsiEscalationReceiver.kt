@@ -41,16 +41,16 @@ class FsiEscalationReceiver : BroadcastReceiver() {
                 try {
                     context.startActivity(
                         FullScreenReminderActivity.buildIntent(
-                            context, noteId, title, body, id, recurrence, atMillis, tag,
+                            context, noteId, title, body, id, recurrence, atMillis, tag, postedWhen,
                         )
                     )
                 } catch (e: Exception) {
                     // Launch failed (overlay revoked, card swiped on Android 14):
                     // fall back to the banner, once.
-                    repostBanner(context, id, noteId, title, body, recurrence, atMillis, tag)
+                    repostBanner(context, id, noteId, title, body, recurrence, postedWhen, atMillis, tag)
                 }
             }
-            Outcome.REPOST -> repostBanner(context, id, noteId, title, body, recurrence, atMillis, tag)
+            Outcome.REPOST -> repostBanner(context, id, noteId, title, body, recurrence, postedWhen, atMillis, tag)
             Outcome.SKIP -> Unit
         }
     }
@@ -97,11 +97,15 @@ class FsiEscalationReceiver : BroadcastReceiver() {
         title: String,
         body: String,
         recurrence: String,
+        postedWhen: Long,
         atMillis: Long,
         tag: String,
     ) {
+        // Same `when` as the first post: the card stays the same occurrence,
+        // so it still settles and still reads as one reminder.
         ReminderNotificationBuilder.show(
             context, id, noteId, title, body, "", recurrence, atMillis, tag,
+            postedWhen = postedWhen,
         )
     }
 }

@@ -15,17 +15,35 @@
         <item name="android:windowAnimationStyle">@null</item>
     </style>
 
-    <!-- Flat action button inside the FSI sheet. -->
-    <style name="FsiActionButton" parent="Widget.AppCompat.Button.Borderless">
+    <!-- Flat action row inside the FSI sheet: one row height and one gap for
+         all five rows, so the sheet reads as an even list. Each row adds only
+         its icon and its label; no row sets its own size or spacing. -->
+    <style name="Widget.FsiActionRow" parent="">
         <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/fsi_action_row_height</item>
+        <item name="android:layout_marginTop">@dimen/fsi_action_row_gap</item>
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <!-- Icon of an FSI action row: same box for all five glyphs. -->
+    <style name="Widget.FsiActionIcon" parent="">
+        <item name="android:layout_width">@dimen/fsi_action_icon_size</item>
+        <item name="android:layout_height">@dimen/fsi_action_icon_size</item>
+        <item name="android:contentDescription">@null</item>
+    </style>
+
+    <!-- Label of an FSI action row: same face, weight, size and inset. -->
+    <style name="Widget.FsiActionLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">44dp</item>
-        <item name="android:gravity">start|center_vertical</item>
-        <item name="android:paddingStart">4dp</item>
-        <item name="android:paddingEnd">4dp</item>
+        <item name="android:layout_marginStart">12dp</item>
+        <item name="android:fontFamily">@font/dm_sans</item>
+        <item name="android:fontVariationSettings">\'wght\' 500</item>
+        <item name="android:textColor">@color/fsi_text</item>
         <item name="android:textSize">13.5sp</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:drawablePadding">12dp</item>
-        <item name="android:drawableTint">?android:attr/textColorPrimary</item>
     </style>
 </resources>

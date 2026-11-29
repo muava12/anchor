@@ -17,7 +17,8 @@ import moek.anchor.notex.R
  * sheet ([SnoozeReminderActivity]) that re-arms the reminder without the
  * app. The full-screen and content intents point at
  * [FullScreenReminderActivity] so the reminder sheet shows on the lock
- * screen and home screen.
+ * screen and home screen. The card stays in the shade while that sheet is
+ * up, and [keepPosted] puts it back when the system dropped it.
  */
 object ReminderNotificationBuilder {
     private const val CHANNEL_ID = "reminders"
@@ -32,11 +33,16 @@ object ReminderNotificationBuilder {
         recurrence: String,
         atMillis: Long = 0L,
         tag: String = "",
+        postedWhen: Long = 0L,
+        quiet: Boolean = false,
     ): Long {
         ensureChannel(context)
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val flags = pendingFlags()
-        val whenMs = System.currentTimeMillis()
+        // A re-post of a live occurrence keeps its original `when`, so the
+        // card still reads as the same occurrence and the escalation guard
+        // in [FsiEscalationReceiver] still matches it.
+        val whenMs = if (postedWhen > 0L) postedWhen else System.currentTimeMillis()
 
         // A plain tap opens the note in the app; the notification id lets
         // MainActivity cancel this occurrence's escalation alarm.
@@ -50,11 +56,11 @@ object ReminderNotificationBuilder {
         // Full-screen intent: the reminder sheet, so a heads-up lands on the
         // lock screen and home screen instead of just the shade.
         val sheet = FullScreenReminderActivity.buildIntent(
-            context, noteId, title, body, id, recurrence, atMillis, tag,
+            context, noteId, title, body, id, recurrence, atMillis, tag, whenMs,
         )
         val fullScreen = PendingIntent.getActivity(context, id * 2 + 1, sheet, flags)
 
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_reminder)
             .setContentTitle(title)
             .setContentText(body)
@@ -64,7 +70,6 @@ object ReminderNotificationBuilder {
             .setShowWhen(true)
             .setWhen(whenMs)
             .setContentIntent(content)
-            .setFullScreenIntent(fullScreen, true)
             .addAction(
                 doneAction(context, id * 3 + 1, noteId, id)
             )
@@ -74,12 +79,53 @@ object ReminderNotificationBuilder {
             .addAction(
                 snoozeAction(context, id * 3 + 3, noteId, title, body, recurrence, id, atMillis, tag)
             )
-            .build()
+        // A quiet re-post only restores the card: no second heads-up, no
+        // second full-screen launch, because the sheet is already up.
+        if (quiet) {
+            builder.setOnlyAlertOnce(true)
+        } else {
+            builder.setFullScreenIntent(fullScreen, true)
+        }
 
-        nm.notify(id, notification)
-        // The `setWhen` value: callers (Task 3 escalation) can tell when
+        nm.notify(id, builder.build())
+        // The `when` value: callers (Task 3 escalation) can tell when
         // this occurrence fired.
         return whenMs
+    }
+
+    /**
+     * Puts this occurrence's card back into the shade when it is gone.
+     *
+     * The sheet's own full-screen launch makes some devices drop the card
+     * from the shade, and the card must outlive the sheet: the user closes
+     * the sheet and still finds the reminder in the notification list. The
+     * card that is already there is left alone, so this never alerts twice.
+     */
+    fun keepPosted(
+        context: Context,
+        id: Int,
+        noteId: String,
+        title: String,
+        body: String,
+        recurrence: String,
+        postedWhen: Long,
+        atMillis: Long = 0L,
+        tag: String = "",
+    ) {
+        if (id < 0 || isPosted(context, id, postedWhen)) return
+        show(
+            context, id, noteId, title, body, "", recurrence, atMillis, tag,
+            postedWhen = postedWhen, quiet = true,
+        )
+    }
+
+    /** True when this occurrence's card is in the shade right now. */
+    private fun isPosted(context: Context, id: Int, postedWhen: Long): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return false
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        return nm.activeNotifications.any {
+            it.id == id && (postedWhen <= 0L || it.notification.`when` == postedWhen)
+        }
     }
 
     private fun doneAction(context: Context, code: Int, noteId: String, notificationId: Int): NotificationCompat.Action {
