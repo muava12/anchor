@@ -15,8 +15,11 @@ import 'home_widget_payload.dart';
 
 part 'home_widget_service.g.dart';
 
-const _widgetProviderQualifiedName =
-    'com.zhfahim.anchor.widget.NotesWidgetProvider';
+/// Fully qualified name of the AppWidget provider, which is what
+/// `home_widget` resolves with `Class.forName`. It is public so a test can pin
+/// it to the receiver in `AndroidManifest.xml`.
+const widgetProviderQualifiedName =
+    'moek.anchor.notex.widget.NotesWidgetProvider';
 
 @Riverpod(keepAlive: true)
 class HomeWidgetSync extends _$HomeWidgetSync {
@@ -67,7 +70,7 @@ class HomeWidgetSync extends _$HomeWidgetSync {
     try {
       await HomeWidget.saveWidgetData<String>(homeWidgetNotesKey, payload);
       await HomeWidget.updateWidget(
-        qualifiedAndroidName: _widgetProviderQualifiedName,
+        qualifiedAndroidName: widgetProviderQualifiedName,
       );
     } catch (e, stack) {
       AppLogger.instance.error(
