@@ -10,6 +10,7 @@ import '../../../core/logging/app_logger.dart';
 import '../../../core/logging/log_tags.dart';
 import '../../../core/session/active_user_id_provider.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../../journal/presentation/journal_providers.dart';
 import '../../notes/presentation/notes_controller.dart';
 import 'home_widget_payload.dart';
 
@@ -39,9 +40,18 @@ class HomeWidgetSync extends _$HomeWidgetSync {
       return;
     }
 
+    // The widget lists notes only; journal entries stay in the app.
+    final journalTagId = ref.watch(journalTagProvider)?.id;
+
     ref.listen(allActiveNotesProvider, (_, notes) {
       if (notes case AsyncData(:final value)) {
-        _schedule(buildHomeWidgetPayload(value, loggedIn: true));
+        _schedule(
+          buildHomeWidgetPayload(
+            value,
+            loggedIn: true,
+            journalTagId: journalTagId,
+          ),
+        );
       }
     }, fireImmediately: true);
 
