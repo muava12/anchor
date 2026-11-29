@@ -35,8 +35,19 @@ const _maxSnippetChars = 160;
 
 /// Notes are expected in display order (pinned first, then most recent).
 /// Titles are passed through as stored; the native side hides blank ones.
-String buildHomeWidgetPayload(List<Note> notes, {required bool loggedIn}) {
-  final items = notes.take(homeWidgetMaxNotes).map((note) {
+///
+/// Notes that carry the journal tag are dropped before the cap applies, so a
+/// journal entry never takes a slot from a regular note.
+String buildHomeWidgetPayload(
+  List<Note> notes, {
+  required bool loggedIn,
+  String? journalTagId,
+}) {
+  final visible = [
+    for (final note in notes)
+      if (journalTagId == null || !note.tagIds.contains(journalTagId)) note,
+  ];
+  final items = visible.take(homeWidgetMaxNotes).map((note) {
     final palette = AnchorBackgrounds.of(note.background).palette;
     final light = AnchorColors.light.notes[palette]!;
     final dark = AnchorColors.dark.notes[palette]!;
