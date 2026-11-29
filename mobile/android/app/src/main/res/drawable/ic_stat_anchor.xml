@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar and notification small icon: the anchor glyph alone, on the
+     same 24dp grid as every system status icon. Android masks this icon to
+     alpha and tints it, so it carries no fill colour of its own beyond white.
+
+     The anchor is the mark from ic_launcher_monochrome, redrawn at 24dp:
+     the ring, the shaft and the flukes. The notebook square that frame also
+     has is left out, because at 24dp it dominates and reads as a calendar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Ring at the head of the shaft. -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M9.6,4.9A2.4,2.4 0 1 1 14.4,4.9A2.4,2.4 0 1 1 9.6,4.9Z" />
+
+    <!-- Shaft, ring to the foot of the flukes. -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12,7.3L12,19.6" />
+
+    <!-- Flukes: the bottom arc, plus the two ticks that turn up at its ends. -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M5.6,13.2A6.4,6.4 0 0 0 18.4,13.2M5.6,13.2L7.2,11.2M18.4,13.2L16.8,11.2" />
+</vector>

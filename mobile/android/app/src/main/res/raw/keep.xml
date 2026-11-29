@@ -2,4 +2,4 @@
 <!-- The notification icon is looked up by name at runtime, so the resource
      shrinker cannot see it and would drop it from release builds. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/ic_stat_reminder" />
+    tools:keep="@drawable/ic_stat_anchor" />
