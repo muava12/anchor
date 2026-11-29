@@ -3,6 +3,7 @@ package moek.anchor.notex.reminders
 import android.app.Activity
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -44,6 +45,15 @@ class SnoozeReminderActivity : Activity() {
         private const val ALPHA_BORDER = 31 // ~12% text on surface
     }
 
+    // Bound from the launching (or re-launching) intent; read by the click
+    // listeners so `onNewIntent` can rebind a second reminder.
+    private var noteId = ""
+    private var title = ""
+    private var body = ""
+    private var recurrence = RECURRANCE_NONE
+    private var notificationId = 0
+    private var tag = ""
+
     override fun onStart() {
         super.onStart()
         ReminderSheetState.shown()
@@ -65,15 +75,8 @@ class SnoozeReminderActivity : Activity() {
             setTurnScreenOn(true)
         }
 
-        val noteId = intent?.getStringExtra(EXTRA_NOTE_ID) ?: ""
-        val title = intent?.getStringExtra(EXTRA_TITLE) ?: ""
-        val body = intent?.getStringExtra(EXTRA_BODY) ?: ""
-        val recurrence = intent?.getStringExtra(EXTRA_RECURRANCE)
-            ?.takeIf { it.isNotBlank() } ?: RECURRANCE_NONE
-        val notificationId = intent?.getIntExtra(EXTRA_NOTIFICATION_ID, 0) ?: 0
-        val tag = intent?.getStringExtra(EXTRA_TAG) ?: ""
-
         paintScrimAndOptionBackgrounds()
+        bind(intent)
 
         // Drag the handle/header zone down to close the sheet (plain
         // close, like Cancel: no re-scheduling).
@@ -83,6 +86,35 @@ class SnoozeReminderActivity : Activity() {
             dragZone = findViewById(R.id.snooze_drag_zone),
             onDismissed = ::finish,
         ).attach()
+
+        wireOptions()
+    }
+
+    /**
+     * `singleTask`: a snooze tap for another reminder while this sheet is
+     * open is delivered here instead of stacking a second sheet. Rebind the
+     * extras and the header, so the sheet always snoozes the note whose
+     * banner was tapped.
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        bind(intent)
+    }
+
+    /**
+     * Read the sheet extras into the fields the click listeners read, then
+     * show the title and the recurrence suffix. Called from `onCreate` and
+     * `onNewIntent`, so no field keeps a stale note.
+     */
+    private fun bind(intent: Intent?) {
+        noteId = intent?.getStringExtra(EXTRA_NOTE_ID) ?: ""
+        title = intent?.getStringExtra(EXTRA_TITLE) ?: ""
+        body = intent?.getStringExtra(EXTRA_BODY) ?: ""
+        recurrence = intent?.getStringExtra(EXTRA_RECURRANCE)
+            ?.takeIf { it.isNotBlank() } ?: RECURRANCE_NONE
+        notificationId = intent?.getIntExtra(EXTRA_NOTIFICATION_ID, 0) ?: 0
+        tag = intent?.getStringExtra(EXTRA_TAG) ?: ""
 
         // Subtitle: "<title>" + " · repeats <recurrence>" when it recurs.
         val subtitle = findViewById<TextView>(R.id.snooze_subtitle)
@@ -98,8 +130,6 @@ class SnoozeReminderActivity : Activity() {
         // The "1 day" chip only exists when the reminder recurs.
         findViewById<View>(R.id.chip_1day).visibility =
             if (recurrence != RECURRANCE_NONE) View.VISIBLE else View.GONE
-
-        wireOptions(noteId, title, body, recurrence, notificationId, tag)
     }
 
     private fun paintScrimAndOptionBackgrounds() {
@@ -132,23 +162,19 @@ class SnoozeReminderActivity : Activity() {
         }
     }
 
-    private fun wireOptions(
-        noteId: String,
-        title: String,
-        body: String,
-        recurrence: String,
-        notificationId: Int,
-        tag: String,
-    ) {
+    private fun wireOptions() {
         val context = this
         val snooze: (Long) -> Unit = { targetMillis ->
+            // Reads the current fields, so a rebound sheet snoozes the note
+            // from the latest intent.
             SnoozeScheduleHelper.snooze(
                 context, noteId, notificationId, title, body, recurrence, targetMillis, tag,
             )
             finish()
         }
 
-        // Chips: now + minutes; the hidden "1 day" chip never binds.
+        // Chips: now + minutes. Every chip binds; `bind` hides "1 day" when
+        // the reminder does not recur.
         val chips = listOf(
             R.id.chip_10min to 10,
             R.id.chip_30min to 30,
@@ -157,11 +183,8 @@ class SnoozeReminderActivity : Activity() {
             R.id.chip_1day to 1440,
         )
         chips.forEach { (viewId, minutes) ->
-            val chip = findViewById<TextView>(viewId)
-            if (chip.visibility == View.VISIBLE) {
-                chip.setOnClickListener {
-                    snooze(System.currentTimeMillis() + minutes * 60_000L)
-                }
+            findViewById<TextView>(viewId).setOnClickListener {
+                snooze(System.currentTimeMillis() + minutes * 60_000L)
             }
         }
 
@@ -195,9 +218,7 @@ class SnoozeReminderActivity : Activity() {
             snooze(tomorrow.timeInMillis)
         }
 
-        findViewById<View>(R.id.preset_pick).setOnClickListener {
-            pickDateTime(noteId, notificationId, title, body, recurrence, tag)
-        }
+        findViewById<View>(R.id.preset_pick).setOnClickListener { pickDateTime() }
 
         // Cancel: close the sheet without rescheduling; the fired reminder
         // stays as-is.
@@ -205,14 +226,7 @@ class SnoozeReminderActivity : Activity() {
     }
 
     /** Native date → time pickers, prefilled to now + 1h. */
-    private fun pickDateTime(
-        noteId: String,
-        notificationId: Int,
-        title: String,
-        body: String,
-        recurrence: String,
-        tag: String,
-    ) {
+    private fun pickDateTime() {
         val prefill = Calendar.getInstance().apply { add(Calendar.HOUR_OF_DAY, 1) }
         DatePickerDialog(
             this,
