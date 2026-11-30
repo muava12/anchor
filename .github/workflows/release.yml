@@ -130,6 +130,39 @@ jobs:
           mv build/app/outputs/flutter-apk/app-arm64-v8a-release.apk build/app/outputs/flutter-apk/anchor-${VERSION}-arm64-v8a.apk
           mv build/app/outputs/flutter-apk/app-x86_64-release.apk build/app/outputs/flutter-apk/anchor-${VERSION}-x86_64.apk
 
+      # A release APK that apksigner rejects must stop the job here, with its
+      # own errors in the log, before anything reads a certificate out of it.
+      - name: Check the APK is signed
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF#refs/tags/v}"
+          APK="build/app/outputs/flutter-apk/anchor-${VERSION}.apk"
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          APKSIGNER="$(ls -1 "$SDK"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -z "$APKSIGNER" ]; then
+            echo "::error::No apksigner under ${SDK:-ANDROID_HOME}/build-tools. Cannot check the signature."
+            exit 1
+          fi
+          if [ ! -f "$APK" ]; then
+            echo "::error::$APK does not exist, so the rename step produced nothing. Contents of the output directory:"
+            ls -la build/app/outputs/flutter-apk || true
+            exit 1
+          fi
+          echo "Using $APKSIGNER on $APK ($(wc -c < "$APK") bytes)"
+          # Keep stderr: apksigner writes its problems there, and dropping it
+          # leaves an empty log with no reason for the failure.
+          rc=0
+          OUT="$("$APKSIGNER" verify --verbose "$APK" 2>&1)" || rc=$?
+          echo "apksigner verify --verbose exited $rc:"
+          if [ -n "$OUT" ]; then
+            printf '%s\n' "$OUT" | sed 's/^/  /'
+          fi
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::apksigner verify --verbose exited $rc for $APK. The APK is not validly signed, so do not release it."
+            exit 1
+          fi
+          echo "The APK is validly signed."
+
       # The keystore secret proves nothing on its own, because a wrong or
       # regenerated key still produces a valid signature. Compare the certificate
       # digest with the one every installed copy already trusts.
@@ -137,6 +170,11 @@ jobs:
       # The expected value comes from the repository variable
       # ANDROID_CERT_SHA256 when it exists, else from the constant below. Derive
       # a new digest with: apksigner verify --print-certs anchor-<version>.apk
+      #
+      # The digest label moves between build-tools versions: build-tools 35
+      # prints "Signer #1 certificate SHA-256 digest:" and build-tools 37 prints
+      # "V2 Signer: certificate SHA-256 digest:". Match the label suffix, not the
+      # prefix, so a new label cannot read as a missing certificate.
       - name: Verify the APK signing certificate
         env:
           CERT_SHA256_VAR: ${{ vars.ANDROID_CERT_SHA256 }}
@@ -146,21 +184,49 @@ jobs:
           APK="build/app/outputs/flutter-apk/anchor-${VERSION}.apk"
           # Release key of this repository, from the v0.30.1 and v0.32.0 APKs.
           FALLBACK="37155CC44C955FBF19F576DADA0A2E4F07CF5C8DCEB8070CBC398E8EDEF53B99"
-          EXPECTED="$(printf '%s' "${CERT_SHA256_VAR:-$FALLBACK}" | tr -d ':' | tr 'a-f' 'A-F')"
+          EXPECTED="$(printf '%s' "${CERT_SHA256_VAR:-$FALLBACK}" | tr -d ': \r\n' | tr 'a-f' 'A-F')"
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
           APKSIGNER="$(ls -1 "$SDK"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
           if [ -z "$APKSIGNER" ]; then
             echo "::error::No apksigner under ${SDK:-ANDROID_HOME}/build-tools. Cannot verify the signature."
             exit 1
           fi
-          echo "Using $APKSIGNER on $APK"
-          ACTUAL="$("$APKSIGNER" verify --print-certs "$APK" \
-            | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1 \
-            | tr -d ':' | tr 'a-f' 'A-F')"
-          if [ -z "$ACTUAL" ]; then
-            echo "::error::apksigner reported no signer certificate for $APK."
+          if [ ! -f "$APK" ]; then
+            echo "::error::$APK does not exist. Cannot verify the signature."
             exit 1
           fi
+          echo "Using $APKSIGNER on $APK ($(wc -c < "$APK") bytes)"
+          # apksigner writes its errors to stderr, so keep both streams and print
+          # the whole answer before any decision. An empty result then reports
+          # the file it read instead of an unexplained missing certificate.
+          rc=0
+          CERTS="$("$APKSIGNER" verify --print-certs "$APK" 2>&1)" || rc=$?
+          echo "apksigner verify --print-certs exited $rc:"
+          if [ -n "$CERTS" ]; then
+            printf '%s\n' "$CERTS" | sed 's/^/  /'
+          fi
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::apksigner verify --print-certs exited $rc for $APK ($(wc -c < "$APK") bytes). Read its output above for the reason."
+            exit 1
+          fi
+          DIGESTS="$(printf '%s\n' "$CERTS" \
+            | sed -n 's/.*certificate SHA-256 digest:[[:space:]]*//p' \
+            | tr -d ':\r' \
+            | grep -Eix '[0-9a-f]{64}' \
+            | tr 'a-f' 'A-F' \
+            | sort -u \
+            || true)"
+          if [ -z "$DIGESTS" ]; then
+            echo "::error::No certificate SHA-256 digest in the apksigner output for $APK (file exists, $(wc -c < "$APK") bytes, apksigner exit $rc). Expected a line like 'Signer #1 certificate SHA-256 digest: <hex>' or 'V2 Signer: certificate SHA-256 digest: <hex>'. The full output is above."
+            exit 1
+          fi
+          COUNT="$(printf '%s\n' "$DIGESTS" | wc -l)"
+          if [ "$COUNT" -ne 1 ]; then
+            echo "::error::$APK carries $COUNT distinct signer certificates, and a release APK must have exactly one:"
+            printf '%s\n' "$DIGESTS"
+            exit 1
+          fi
+          ACTUAL="$DIGESTS"
           echo "Expected SHA-256: $EXPECTED"
           echo "Actual SHA-256:   $ACTUAL"
           if [ "$EXPECTED" != "$ACTUAL" ]; then
