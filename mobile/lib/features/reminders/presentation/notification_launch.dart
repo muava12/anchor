@@ -117,7 +117,7 @@ Future<NativeLaunchExtras?> drainNativeLaunchExtras() async {
 /// first frame; does not touch the timezone database.
 Future<String?> initializeNotifications() async {
   const settings = InitializationSettings(
-    android: AndroidInitializationSettings('ic_stat_anchor'),
+    android: AndroidInitializationSettings('ic_stat_check'),
     iOS: DarwinInitializationSettings(
       // Permission is asked for at the first reminder.
       requestAlertPermission: false,
