@@ -8,6 +8,7 @@ import '../../../app/app_bootstrap.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/logging/log_tags.dart';
 import '../../../core/storage/preferences_repository.dart';
+import '../../../l10n/l10n.dart';
 
 part 'app_lock_controller.g.dart';
 
@@ -42,7 +43,7 @@ class LocalDeviceAuthenticator implements DeviceAuthenticator {
   @override
   Future<bool> authenticate() {
     return _auth.authenticate(
-      localizedReason: AppLockPrompts.reason,
+      localizedReason: deviceL10n().appLockReason,
       // The screen lock is the fallback, so a device without biometrics works.
       biometricOnly: false,
       // The prompt survives the settings screen the person may have to open.
@@ -186,9 +187,4 @@ class AppLockController extends _$AppLockController {
     state = false;
     return null;
   }
-}
-
-/// The words the cover and the system prompt show, so both say the same thing.
-abstract final class AppLockPrompts {
-  static const reason = 'Unlock Anchor to read your notes';
 }

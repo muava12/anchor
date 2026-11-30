@@ -553,7 +553,7 @@ abstract class AppLocalizations {
   /// Under the sign-in page title when no server address is shown.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to continue to Anchor.'**
+  /// **'Sign in to continue to Notesx.'**
   String get authSignInToAnchor;
 
   /// Under the sign-in title. {server} is the server’s address, shown as a link that opens the server page.
@@ -571,10 +571,10 @@ abstract class AppLocalizations {
   /// Followed by the link “Create an account”.
   ///
   /// In en, this message translates to:
-  /// **'New to Anchor?'**
+  /// **'New to Notesx?'**
   String get authNewToAnchor;
 
-  /// Link after “New to Anchor?” on the sign-in page that opens the sign-up page.
+  /// Link after “New to Notesx?” on the sign-in page that opens the sign-up page.
   ///
   /// In en, this message translates to:
   /// **'Create an account'**
@@ -625,7 +625,7 @@ abstract class AppLocalizations {
   /// Message after creating an account. {name} is the person’s first name.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Anchor, {name}'**
+  /// **'Welcome to Notesx, {name}'**
   String authWelcomeName(String name);
 
   /// Title of the page shown after signing up, until an admin approves the account.
@@ -853,7 +853,7 @@ abstract class AppLocalizations {
   /// Title of the first page, where the person enters their server address.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Anchor'**
+  /// **'Welcome to Notesx'**
   String get serverWelcome;
 
   /// Under the title of the first page, where the server address is entered.
@@ -862,7 +862,7 @@ abstract class AppLocalizations {
   /// **'Enter your server address to get started.'**
   String get serverSubtitle;
 
-  /// Label of the field for the web address of the person’s Anchor server.
+  /// Label of the field for the web address of the person’s Notesx server.
   ///
   /// In en, this message translates to:
   /// **'Server address'**
@@ -895,7 +895,7 @@ abstract class AppLocalizations {
   /// Warning under the self-signed certificates switch while it’s on.
   ///
   /// In en, this message translates to:
-  /// **'Use only with a server you manage. Anchor can’t verify its identity.'**
+  /// **'Use only with a server you manage. Notesx can’t verify its identity.'**
   String get serverSelfSignedWarning;
 
   /// Heading of the list of extra headers sent to the server, under the self-signed certificates switch.
@@ -997,7 +997,7 @@ abstract class AppLocalizations {
   /// Error under a custom header’s name field when the app already sends a header with that name, such as Authorization. Keep it short: it sits under a narrow field.
   ///
   /// In en, this message translates to:
-  /// **'Anchor sets this header itself.'**
+  /// **'Notesx sets this header itself.'**
   String get serverHeaderReserved;
 
   /// Error under a custom header’s name field when an earlier header has the same name. Keep it short: it sits under a narrow field.
@@ -1006,10 +1006,10 @@ abstract class AppLocalizations {
   /// **'This header is already added.'**
   String get serverHeaderDuplicate;
 
-  /// Note at the bottom of the server page: Anchor has no shared public server.
+  /// Note at the bottom of the server page: Notesx has no shared public server.
   ///
   /// In en, this message translates to:
-  /// **'Anchor requires a self-hosted server.'**
+  /// **'Notesx requires a self-hosted server.'**
   String get serverSelfHosted;
 
   /// Error under the server address field when it’s left empty.
@@ -1030,10 +1030,10 @@ abstract class AppLocalizations {
   /// **'Couldn’t connect to the server. Try again.'**
   String get serverConnectFailed;
 
-  /// Error when the address answers but isn’t an Anchor server.
+  /// Error when the address answers but isn’t an Notesx server.
   ///
   /// In en, this message translates to:
-  /// **'{host} isn’t an Anchor server. Check the address.'**
+  /// **'{host} isn’t an Notesx server. Check the address.'**
   String serverNotAnchor(String host);
 
   /// “Allow self-signed certificates” and “Advanced” are names of controls on the same page.
@@ -1195,7 +1195,7 @@ abstract class AppLocalizations {
   /// Under the app lock switch: what turning it on does.
   ///
   /// In en, this message translates to:
-  /// **'Ask for your fingerprint, face or screen lock each time Anchor opens.'**
+  /// **'Ask for your fingerprint, face or screen lock each time Notesx opens.'**
   String get settingsAppLockHelp;
 
   /// Row in Security that picks how long the app stays open after the person leaves it.
@@ -1225,7 +1225,7 @@ abstract class AppLocalizations {
   /// Heading of the cover shown over the notes while the app lock is on.
   ///
   /// In en, this message translates to:
-  /// **'Anchor is locked'**
+  /// **'Notesx is locked'**
   String get appLockTitle;
 
   /// Under the cover's heading: what unlocking does.
@@ -1257,6 +1257,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The device did not unlock. Try again.'**
   String get appLockInterrupted;
+
+  /// Reason the device's own unlock prompt shows for the app lock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Notesx to read your notes.'**
+  String get appLockReason;
 
   /// Setting that picks how much the app animates.
   ///
@@ -1453,10 +1459,10 @@ abstract class AppLocalizations {
   /// Row in Settings that opens a web page to donate to the developer.
   ///
   /// In en, this message translates to:
-  /// **'Support Anchor'**
+  /// **'Support Notesx'**
   String get settingsSupport;
 
-  /// Under the Support Anchor row: a small donation to the developer.
+  /// Under the Support Notesx row: a small donation to the developer.
   ///
   /// In en, this message translates to:
   /// **'Buy the developer a coffee'**
@@ -1495,13 +1501,13 @@ abstract class AppLocalizations {
   /// The app’s name and version at the bottom of Settings.
   ///
   /// In en, this message translates to:
-  /// **'Anchor {version}'**
+  /// **'Notesx {version}'**
   String settingsAppVersion(String version);
 
   /// The app’s short name, at the top of the menu and the bottom of Settings.
   ///
   /// In en, this message translates to:
-  /// **'Anchor'**
+  /// **'Notesx'**
   String get settingsAppNameShort;
 
   /// The app’s tagline under its version.
@@ -1933,7 +1939,7 @@ abstract class AppLocalizations {
   /// Message of the dialog shown before the phone asks for notification permission.
   ///
   /// In en, this message translates to:
-  /// **'Anchor needs permission to send notifications so your reminders can ring on this phone.'**
+  /// **'Notesx needs permission to send notifications so your reminders can ring on this phone.'**
   String get reminderNotifyMessage;
 
   /// Android’s “Alarms & reminders” permission.
@@ -2401,16 +2407,16 @@ abstract class AppLocalizations {
   /// Message of the dialog explaining that the server is too old for this app.
   ///
   /// In en, this message translates to:
-  /// **'Your Anchor server is too old to sync with this app. Update the server to continue.'**
+  /// **'Your Notesx server is too old to sync with this app. Update the server to continue.'**
   String get syncServerOutdatedMessage;
 
   /// Bold lead of a warning when the app is too old, also used after “Sync is paused.” in Settings.
   ///
   /// In en, this message translates to:
-  /// **'Update Anchor.'**
+  /// **'Update Notesx.'**
   String get syncAppOutdatedLead;
 
-  /// Follows the bold “Update Anchor.” in a warning at the top of the notes list.
+  /// Follows the bold “Update Notesx.” in a warning at the top of the notes list.
   ///
   /// In en, this message translates to:
   /// **'This app is too old to sync with your server.'**
@@ -2419,13 +2425,13 @@ abstract class AppLocalizations {
   /// Title of the dialog explaining that the app is too old for the server.
   ///
   /// In en, this message translates to:
-  /// **'Update Anchor'**
+  /// **'Update Notesx'**
   String get syncAppOutdatedTitle;
 
   /// Message of the dialog explaining that the app is too old for the server.
   ///
   /// In en, this message translates to:
-  /// **'This app is too old to sync with your Anchor server. Update the app to continue.'**
+  /// **'This app is too old to sync with your Notesx server. Update the app to continue.'**
   String get syncAppOutdatedMessage;
 
   /// {reason} says which side needs an update.
@@ -3953,7 +3959,7 @@ abstract class AppLocalizations {
   /// Toast when the picked audio file is a type the app can’t play.
   ///
   /// In en, this message translates to:
-  /// **'Anchor supports MP3, WAV, M4A, OGG and AAC audio'**
+  /// **'Notesx supports MP3, WAV, M4A, OGG and AAC audio'**
   String get addAudioFormats;
 
   /// Toast when the picked photo is in a format the phone couldn’t read or convert.
@@ -4442,7 +4448,7 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{All 1 done} other{All {count} done}}'**
   String cardAllChecked(int count);
 
-  /// Title of the sheet that opens over another app when something is shared to Anchor; it names the note the sheet makes.
+  /// Title of the sheet that opens over another app when something is shared to Notesx; it names the note the sheet makes.
   ///
   /// In en, this message translates to:
   /// **'New note'**
@@ -4454,22 +4460,22 @@ abstract class AppLocalizations {
   /// **'Tag {name}'**
   String shareTag(String name);
 
-  /// Shown in the sheet that opens when something is shared to Anchor from another app while no one is signed in.
+  /// Shown in the sheet that opens when something is shared to Notesx from another app while no one is signed in.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to Anchor to save what you share.'**
+  /// **'Sign in to Notesx to save what you share.'**
   String get shareSignIn;
 
   /// Button in that sheet, beside Cancel, that opens the app to sign in.
   ///
   /// In en, this message translates to:
-  /// **'Open Anchor'**
+  /// **'Open Notesx'**
   String get shareOpenApp;
 
-  /// Shown in the share sheet when what another app shared has nothing Anchor can keep.
+  /// Shown in the share sheet when what another app shared has nothing Notesx can keep.
   ///
   /// In en, this message translates to:
-  /// **'There’s nothing here that Anchor can save.'**
+  /// **'There’s nothing here that Notesx can save.'**
   String get shareNothing;
 
   /// Shown below the new note in the share sheet when some shared files can’t come in, for mixed or unknown reasons.
@@ -4478,10 +4484,10 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 file couldn’t be added.} other{{count} files couldn’t be added.}}'**
   String shareNotAdded(int count);
 
-  /// Shown below the new note in the share sheet when shared files are of a kind Anchor doesn’t keep, such as a video or a PDF.
+  /// Shown below the new note in the share sheet when shared files are of a kind Notesx doesn’t keep, such as a video or a PDF.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 file can’t be added. Anchor adds pictures and audio.} other{{count} files can’t be added. Anchor adds pictures and audio.}}'**
+  /// **'{count, plural, =1{1 file can’t be added. Notesx adds pictures and audio.} other{{count} files can’t be added. Notesx adds pictures and audio.}}'**
   String shareUnsupported(int count);
 
   /// Shown below the new note in the share sheet when shared files are larger than a note’s file limit.
@@ -4574,6 +4580,18 @@ abstract class AppLocalizations {
   /// **'Every'**
   String get backupEvery;
 
+  /// Reason a picked file was refused: it holds no backup.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a Notesx backup.'**
+  String get backupFormatNotBackup;
+
+  /// Reason a backup was refused: its format is newer than this version reads.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup was made by a newer version of Notesx.'**
+  String get backupFormatTooNew;
+
   /// Fixed left label of the kept-files dialog; the number and unit are shown on the right.
   ///
   /// In en, this message translates to:
@@ -4613,7 +4631,7 @@ abstract class AppLocalizations {
   /// Supporting line under the title in the backup-period dialog.
   ///
   /// In en, this message translates to:
-  /// **'How often Anchor makes an automatic backup'**
+  /// **'How often Notesx makes an automatic backup'**
   String get backupPeriodDesc;
 
   /// Supporting line under the title in the kept-files dialog.
@@ -4697,7 +4715,7 @@ abstract class AppLocalizations {
   /// Shown when the picked file cannot be read
   ///
   /// In en, this message translates to:
-  /// **'This file is not an Anchor backup'**
+  /// **'This file is not an Notesx backup'**
   String get restoreBadFile;
 
   /// Confirm button for a destructive restore
