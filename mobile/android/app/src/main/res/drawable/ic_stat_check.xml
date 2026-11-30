@@ -1,29 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Status-bar and notification small icon: a check inside a circle.
-     Android masks this file to alpha and tints it, so the strokes carry no
-     colour beyond white. The ring is thin (1.5) and the tick is heavy (3.2),
-     so the tick still reads in a 16 px status bar. Measured with cairosvg at
-     16, 18, 24 and 32 px against a filled disc and against a 2.0 ring with a
-     2.4 tick; both lost the tick at 16 px. -->
+<!-- Status-bar and notification small icon: a check, and nothing else.
+     Android masks this file to alpha and tints it, so the stroke carries no
+     colour beyond white. The tick alone keeps its shape at 16 px; a ring
+     around it went thin and muddy at that size, so there is no ring.
+
+     Stroke 3.0 on the 24 dp grid, round caps. The line runs 5.2,12.8 to
+     10.0,17.6 to 18.8,6.4, which puts the round caps 3.7 dp from the left
+     edge and 4.9 dp from the top, so the glyph sits centred. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
 
-    <!-- Ring, inscribed 2.3 dp from each edge of the 24 dp box. -->
     <path
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="1.5"
+        android:strokeWidth="3"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M2.3,12A9.7,9.7 0 1 1 21.7,12A9.7,9.7 0 1 1 2.3,12Z" />
-
-    <!-- Tick, heavy enough to survive the status bar. -->
-    <path
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="3.2"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M7.4,12.2L10.9,15.7L17,9.1" />
+        android:pathData="M5.2,12.8L10,17.6L18.8,6.4" />
 </vector>

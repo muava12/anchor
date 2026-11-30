@@ -35,8 +35,8 @@ void main() {
 
     test('both tiers use the check small icon', () {
       // The small icon is masked to alpha by Android. Both tiers point at
-      // one vector, a tick inside a thin ring, so the card reads as a task
-      // and the tick still survives the 16 px status bar.
+      // one vector, a bare tick, so the card reads as a task and the glyph
+      // still survives the 16 px status bar.
       for (final tier in [
         NotificationTier.important,
         NotificationTier.silent,
