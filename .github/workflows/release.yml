@@ -9,7 +9,45 @@ permissions:
   contents: write
 
 jobs:
+  ci-gate:
+    # A tag sends only this workflow, so a release would otherwise ship a commit
+    # that CI never checked. Read the check runs that CI made on the same commit.
+    runs-on: ubuntu-latest
+    permissions:
+      checks: read
+    steps:
+      - name: Require green CI for the tagged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          RUNS="$(mktemp)"
+          if ! gh api --paginate "repos/${REPO}/commits/${SHA}/check-runs?per_page=100" \
+            --jq '.check_runs[] | "\(.name)\t\(.status)\t\(.conclusion // "-")"' > "$RUNS"; then
+            echo "::error::Cannot read the check runs of commit ${SHA}. Check the checks: read permission of this job."
+            exit 1
+          fi
+          if [ ! -s "$RUNS" ]; then
+            echo "::error::Commit ${SHA} has no check runs, so this tag was never tested. Push the commit to a branch, wait for mobile-lint and mobile-android to pass, then tag that commit."
+            exit 1
+          fi
+          cat "$RUNS"
+          failed=0
+          for name in mobile-lint mobile-android; do
+            if awk -F'\t' -v n="$name" '$1 == n && $2 == "completed" && $3 == "success" { found = 1 } END { exit !found }' "$RUNS"; then
+              echo "${name}: success"
+            else
+              seen="$(awk -F'\t' -v n="$name" '$1 == n { printf "%s/%s ", $2, $3 }' "$RUNS")"
+              echo "::error::${name} is not successful for commit ${SHA}: ${seen:-no check run}"
+              failed=1
+            fi
+          done
+          exit "$failed"
+
   build-android:
+    needs: [ci-gate]
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -57,40 +95,26 @@ jobs:
           sed -i "s/^version:.*/version: ${VERSION}+${CODE}/" pubspec.yaml
           grep '^version:' pubspec.yaml
 
-      # A fork without the release keystore still needs an installable APK, so
-      # this makes a throwaway key for that build. Google Play installs from a
-      # real release need the repository's own secrets.
+      # A release APK must carry the release key. A throwaway key makes every
+      # update fail to install over the previous release, so stop here instead.
       - name: Decode and save keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.jks
-          else
-            echo "::warning::No release keystore secret, so this APK is signed with a new key. Android refuses to install it over a build signed with another key; uninstall first, and set ANDROID_KEYSTORE_BASE64 to keep updates installable."
-            keytool -genkeypair -v -keystore android/app/upload-keystore.jks \
-              -alias anchor -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass anchorfork -keypass anchorfork \
-              -dname "CN=Anchor fork, OU=Build, O=Anchor, L=, S=, C=US"
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 is not set, so this release cannot be signed with the release key. Set ANDROID_KEYSTORE_BASE64 (base64 of upload-keystore.jks) and ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_PASSWORD, ANDROID_KEY_ALIAS, then tag again."
+            exit 1
           fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.jks
 
       - name: Create key.properties
         run: |
-          if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
-            cat > android/key.properties << EOF
+          cat > android/key.properties << EOF
           storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
           keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
           storeFile=./upload-keystore.jks
           EOF
-          else
-            cat > android/key.properties << EOF
-          storePassword=anchorfork
-          keyPassword=anchorfork
-          keyAlias=anchor
-          storeFile=./upload-keystore.jks
-          EOF
-          fi
 
       - name: Build universal APK
         run: flutter build apk --release
@@ -105,6 +129,45 @@ jobs:
           mv build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk build/app/outputs/flutter-apk/anchor-${VERSION}-armeabi-v7a.apk
           mv build/app/outputs/flutter-apk/app-arm64-v8a-release.apk build/app/outputs/flutter-apk/anchor-${VERSION}-arm64-v8a.apk
           mv build/app/outputs/flutter-apk/app-x86_64-release.apk build/app/outputs/flutter-apk/anchor-${VERSION}-x86_64.apk
+
+      # The keystore secret proves nothing on its own, because a wrong or
+      # regenerated key still produces a valid signature. Compare the certificate
+      # digest with the one every installed copy already trusts.
+      #
+      # The expected value comes from the repository variable
+      # ANDROID_CERT_SHA256 when it exists, else from the constant below. Derive
+      # a new digest with: apksigner verify --print-certs anchor-<version>.apk
+      - name: Verify the APK signing certificate
+        env:
+          CERT_SHA256_VAR: ${{ vars.ANDROID_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF#refs/tags/v}"
+          APK="build/app/outputs/flutter-apk/anchor-${VERSION}.apk"
+          # Release key of this repository, from the v0.30.1 and v0.32.0 APKs.
+          FALLBACK="37155CC44C955FBF19F576DADA0A2E4F07CF5C8DCEB8070CBC398E8EDEF53B99"
+          EXPECTED="$(printf '%s' "${CERT_SHA256_VAR:-$FALLBACK}" | tr -d ':' | tr 'a-f' 'A-F')"
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          APKSIGNER="$(ls -1 "$SDK"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -z "$APKSIGNER" ]; then
+            echo "::error::No apksigner under ${SDK:-ANDROID_HOME}/build-tools. Cannot verify the signature."
+            exit 1
+          fi
+          echo "Using $APKSIGNER on $APK"
+          ACTUAL="$("$APKSIGNER" verify --print-certs "$APK" \
+            | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1 \
+            | tr -d ':' | tr 'a-f' 'A-F')"
+          if [ -z "$ACTUAL" ]; then
+            echo "::error::apksigner reported no signer certificate for $APK."
+            exit 1
+          fi
+          echo "Expected SHA-256: $EXPECTED"
+          echo "Actual SHA-256:   $ACTUAL"
+          if [ "$EXPECTED" != "$ACTUAL" ]; then
+            echo "::error::The APK is signed by a different key than the release key. Installed copies would refuse this update. Restore the release keystore, or set the ANDROID_CERT_SHA256 repository variable when the key changed on purpose."
+            exit 1
+          fi
+          echo "Signature matches the release key."
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
