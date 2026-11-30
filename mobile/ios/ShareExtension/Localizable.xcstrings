@@ -2,7 +2,7 @@
   "sourceLanguage": "en",
   "strings": {
     "shareSheetTitle": {
-      "comment": "Title of the sheet that opens over another app when something is shared to Anchor; it names the note the sheet makes.",
+      "comment": "Title of the sheet that opens over another app when something is shared to Notesx; it names the note the sheet makes.",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -74,7 +74,7 @@
       }
     },
     "shareSignIn": {
-      "comment": "Shown in the sheet that opens when something is shared to Anchor from another app while no one is signed in.",
+      "comment": "Shown in the sheet that opens when something is shared to Notesx from another app while no one is signed in.",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -86,7 +86,7 @@
       }
     },
     "shareNothing": {
-      "comment": "Shown in the share sheet when what another app shared has nothing Anchor can keep.",
+      "comment": "Shown in the share sheet when what another app shared has nothing Notesx can keep.",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -122,7 +122,7 @@
       }
     },
     "shareUnsupported": {
-      "comment": "Shown below the new note in the share sheet when shared files are of a kind Anchor doesn’t keep, such as a video or a PDF.",
+      "comment": "Shown below the new note in the share sheet when shared files are of a kind Notesx doesn’t keep, such as a video or a PDF.",
       "extractionState": "manual",
       "localizations": {
         "en": {

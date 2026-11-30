@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:archive/archive.dart';
 
+import '../../../l10n/l10n.dart';
 import '../domain/backup_contents.dart';
 import '../domain/backup_manifest.dart';
 
@@ -31,23 +32,21 @@ class BackupReader {
     try {
       return ZipDecoder().decodeBytes(bytes);
     } catch (_) {
-      throw const BackupFormatException('This file is not an Anchor backup.');
+      throw BackupFormatException(deviceL10n().backupFormatNotBackup);
     }
   }
 
   BackupManifest _readManifest() {
     final file = _archive.findFile('manifest.json');
     if (file == null) {
-      throw const BackupFormatException('This file is not an Anchor backup.');
+      throw BackupFormatException(deviceL10n().backupFormatNotBackup);
     }
     final json =
         jsonDecode(utf8.decode(file.content as List<int>))
             as Map<String, dynamic>;
     final manifest = BackupManifest.fromJson(json);
     if (manifest.format > BackupManifest.currentFormat) {
-      throw const BackupFormatException(
-        'This backup was made by a newer version of Anchor.',
-      );
+      throw BackupFormatException(deviceL10n().backupFormatTooNew);
     }
     return manifest;
   }

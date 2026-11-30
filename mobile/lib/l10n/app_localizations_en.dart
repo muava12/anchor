@@ -680,6 +680,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLockInterrupted => 'The device did not unlock. Try again.';
 
   @override
+  String get appLockReason => 'Unlock Notesx to read your notes.';
+
+  @override
   String get settingsMotion => 'Motion';
 
   @override
@@ -3016,6 +3019,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupEvery => 'Every';
+
+  @override
+  String get backupFormatNotBackup => 'This file is not a Notesx backup.';
+
+  @override
+  String get backupFormatTooNew =>
+      'This backup was made by a newer version of Notesx.';
 
   @override
   String get backupKeepWord => 'Keep';
