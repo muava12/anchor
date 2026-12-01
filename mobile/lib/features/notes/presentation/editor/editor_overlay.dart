@@ -74,6 +74,9 @@ class EditorOverlay extends StatelessWidget {
           Positioned.fill(
             child: _KeyboardAccessory(
               isWriting: isWriting,
+              // The card stays while a voice note records, even with the
+              // keyboard down: the bar is the only sign that it is running.
+              hasBar: aboveToolbar != null,
               onKeyboardDown: controller.closeSubmenu,
               child: ListenableBuilder(
                 listenable: Listenable.merge([
@@ -86,6 +89,7 @@ class EditorOverlay extends StatelessWidget {
                   editor: editor,
                   palette: palette,
                   above: aboveToolbar,
+                  showTools: isWriting,
                   onTool: (tool) => _useTool(context, editor, tool),
                   onLineStyle: controller.applyLineStyle,
                 ),
@@ -244,6 +248,7 @@ class _EditorToolbarView extends StatefulWidget {
     required this.onTool,
     required this.onLineStyle,
     this.above,
+    this.showTools = true,
   });
 
   /// Null while nothing has focus.
@@ -255,6 +260,9 @@ class _EditorToolbarView extends StatefulWidget {
 
   /// Sits above the tools, inside the same card.
   final Widget? above;
+
+  /// Whether the tool rows draw: true while the editor has the keyboard.
+  final bool showTools;
 
   @override
   State<_EditorToolbarView> createState() => _EditorToolbarViewState();
@@ -297,13 +305,15 @@ class _EditorToolbarViewState extends State<_EditorToolbarView> {
     if (bar != null &&
         bar.model == _model &&
         bar.palette == widget.palette &&
-        bar.above == above) {
+        bar.above == above &&
+        bar.showTools == widget.showTools) {
       return bar;
     }
     return _bar = EditorToolbar(
       model: _model,
       palette: widget.palette,
       above: above,
+      showTools: widget.showTools,
       onTool: (tool) => widget.onTool(tool),
       onLineStyle: (kind) => widget.onLineStyle(kind),
     );
@@ -313,11 +323,16 @@ class _EditorToolbarViewState extends State<_EditorToolbarView> {
 class _KeyboardAccessory extends StatefulWidget {
   const _KeyboardAccessory({
     required this.isWriting,
+    required this.hasBar,
     required this.onKeyboardDown,
     required this.child,
   });
 
   final bool isWriting;
+
+  /// The recorder bar rides in this card, so it stays up with the keyboard
+  /// down, above the phone's own bottom inset.
+  final bool hasBar;
   final VoidCallback onKeyboardDown;
   final Widget child;
 
@@ -338,7 +353,9 @@ class _KeyboardAccessoryState extends State<_KeyboardAccessory>
   );
   late final AnimationController _shown = AnimationController(
     vsync: this,
-    value: widget.isWriting ? 1 : 0,
+    // A voice note that is already recording holds the card up from the
+    // first frame, before the keyboard was ever asked for.
+    value: widget.isWriting || widget.hasBar ? 1 : 0,
   );
   Duration _changedAt = Duration.zero;
   double _keyboard = 0;
@@ -352,11 +369,12 @@ class _KeyboardAccessoryState extends State<_KeyboardAccessory>
   @override
   void didUpdateWidget(covariant _KeyboardAccessory oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.isWriting == oldWidget.isWriting) return;
-    if (widget.isWriting && _keyboard == 0) {
+    final visible = widget.isWriting || widget.hasBar;
+    if (visible == (oldWidget.isWriting || oldWidget.hasBar)) return;
+    if (visible && _keyboard == 0) {
       _shown.value = 1;
     } else {
-      _shown.springTo(widget.isWriting ? 1 : 0, spring: Spring.keyboard);
+      _shown.springTo(visible ? 1 : 0, spring: Spring.keyboard);
     }
   }
 
@@ -408,20 +426,27 @@ class _KeyboardAccessoryState extends State<_KeyboardAccessory>
         final barOffset = math.max(0.0, _barOffset.value);
         final shown = math.min(
           _shown.value,
-          (barOffset / _fadeInDistance).clamp(0.0, 1.0),
+          // The bar holds the card up while the keyboard slides down.
+          widget.hasBar ? 1.0 : (barOffset / _fadeInDistance).clamp(0.0, 1.0),
         );
+        // With the keyboard down, the card rests on the phone's own bottom
+        // inset instead of the screen edge.
+        final safeBottom = MediaQuery.viewPaddingOf(context).bottom;
+        final bottom = widget.hasBar
+            ? math.max(barOffset, safeBottom)
+            : barOffset;
         return Stack(
           children: [
             Positioned(
               left: 0,
               right: 0,
-              bottom: barOffset,
+              bottom: bottom,
               child: Offstage(
                 offstage: shown == 0,
                 child: FractionalTranslation(
                   translation: Offset(0, 1 - shown),
                   child: BottomBarFrame(
-                    bottom: barOffset + AnchorTokens.space4,
+                    bottom: bottom + AnchorTokens.space4,
                     isShown: shown > 0,
                     child: bar!,
                   ),

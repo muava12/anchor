@@ -21,7 +21,10 @@ import 'package:anchor/features/notes/presentation/editor/slash_hint.dart';
 import 'package:anchor/features/notes/presentation/editor/slash_menu.dart';
 import 'package:anchor/features/notes/presentation/note_edit_screen.dart';
 import 'package:anchor/features/notes/presentation/widgets/note_chips.dart';
+import 'package:anchor/features/notes/presentation/widgets/recording_bar.dart';
 import 'package:anchor/features/notes/presentation/widgets/read_only_bottom_bar.dart';
+import 'package:anchor/features/recording/application/recording_controller.dart';
+import 'package:anchor/features/recording/domain/recording.dart';
 import 'package:anchor/features/reminders/data/notification_gateway.dart';
 import 'package:anchor/features/reminders/domain/reminder_schedule.dart';
 import 'package:anchor/features/tags/data/repository/tags_repository.dart';
@@ -56,6 +59,22 @@ class _TagFilter extends SelectedTagFilter {
 
   @override
   String? build() => tagId;
+}
+
+/// A recording that is running for [noteId], as the service would report it.
+class _RunningRecording extends RecordingController {
+  _RunningRecording(this.noteId);
+
+  final String noteId;
+
+  @override
+  ActiveRecording? build() => ActiveRecording(
+    noteId: noteId,
+    title: 'Voice note',
+    path: '/tmp/recording_1.m4a',
+    startedAt: DateTime.now(),
+    levels: const [0.2, 0.5, 0.8],
+  );
 }
 
 class FakeActiveUserId extends ActiveUserId {
@@ -107,6 +126,7 @@ void main() {
     bool isOnlyPage = false,
     bool opensFromList = false,
     String? tagFilter,
+    RecordingController Function()? recording,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -122,6 +142,8 @@ void main() {
           activeUserIdProvider.overrideWith(FakeActiveUserId.new),
           notificationGatewayProvider.overrideWithValue(gateway),
           selectedTagFilterProvider.overrideWith(() => _TagFilter(tagFilter)),
+          if (recording != null)
+            recordingControllerProvider.overrideWith(recording),
         ],
         child: MaterialApp.router(
           localizationsDelegates: const [
@@ -357,6 +379,30 @@ void main() {
     final captured = verify(() => notesRepo.createNote(captureAny())).captured;
     expect(captured, hasLength(1));
     expect((captured.single as Note).title, 'My title');
+  });
+
+  testWidgets('a voice note keeps its bar while the keyboard is down', (
+    tester,
+  ) async {
+    const note = Note(
+      id: 'n1',
+      title: 'Groceries',
+      content: '{"ops":[{"insert":"Oat milk\\n"}]}',
+    );
+    await pumpScreen(
+      tester,
+      note: note,
+      recording: () => _RunningRecording('n1'),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+
+    expect(find.text('Groceries'), findsOneWidget);
+    // Nothing has focus, so the keyboard is down and the tools are away.
+    expect(find.byType(EditorToolButton), findsNothing);
+    expect(find.byType(RecordingBar), findsOneWidget);
+    expect(find.text('Recording'), findsOneWidget);
+    expect(find.text('00:00'), findsOneWidget);
   });
 
   testWidgets('cursor movement alone never saves an existing note', (

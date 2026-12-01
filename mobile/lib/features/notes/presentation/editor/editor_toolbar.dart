@@ -17,6 +17,7 @@ class EditorToolbar extends StatefulWidget {
     required this.onTool,
     required this.onLineStyle,
     this.above,
+    this.showTools = true,
   });
 
   final EditorToolbarModel model;
@@ -26,6 +27,10 @@ class EditorToolbar extends StatefulWidget {
 
   /// Drawn above the tools, inside the same card: the recorder bar.
   final Widget? above;
+
+  /// Whether the tool rows draw. The card stays for [above] while a voice note
+  /// records and the keyboard is down.
+  final bool showTools;
 
   static const double _padding = AnchorTokens.space4;
 
@@ -112,22 +117,24 @@ class _EditorToolbarState extends State<EditorToolbar> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   ?widget.above,
-                  if (model.hasLineStyles)
-                    LineStylesRow(
-                      lineKind: model.lineKind,
-                      slotWidth: slot,
-                      onPick: (kind) {
-                        Haptics.selection();
-                        widget.onLineStyle(kind);
-                      },
+                  if (widget.showTools) ...[
+                    if (model.hasLineStyles)
+                      LineStylesRow(
+                        lineKind: model.lineKind,
+                        slotWidth: slot,
+                        onPick: (kind) {
+                          Haptics.selection();
+                          widget.onLineStyle(kind);
+                        },
+                      ),
+                    Row(
+                      children: [
+                        ...model.start.map(tool),
+                        const Spacer(),
+                        ...model.end.map(tool),
+                      ],
                     ),
-                  Row(
-                    children: [
-                      ...model.start.map(tool),
-                      const Spacer(),
-                      ...model.end.map(tool),
-                    ],
-                  ),
+                  ],
                 ],
               );
             },
