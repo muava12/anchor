@@ -103,7 +103,6 @@ void main() {
         'checklist',
         'bullet',
         'add',
-        'record',
         'space',
         'undo',
         'redo',

@@ -4052,6 +4052,12 @@ abstract class AppLocalizations {
   /// **'Could not start recording. Try again.'**
   String get recordingServiceFailed;
 
+  /// Toast when a voice note finished recording but its note had been deleted or thrown away, so the audio was saved into a new note instead.
+  ///
+  /// In en, this message translates to:
+  /// **'The note was gone, so the recording went into a new note.'**
+  String get recordingMovedToNewNote;
+
   /// Button that throws away the recording without adding it to the note.
   ///
   /// In en, this message translates to:

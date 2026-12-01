@@ -47,6 +47,26 @@ A checked checklist block with at least one unchecked descendant. It stays in
 place, and its children do not move, until every descendant is checked.
 _Avoid_: locked block, pending parent
 
+## Voice notes
+
+**Voice note**:
+An audio file a person records into a note. It is an attachment whose file
+name starts with `recording_`, which is how the app tells it from an audio
+file picked from the phone.
+_Avoid_: voice memo, recording (as a noun for the file)
+
+**Recorder bar**:
+The card above the editor's tools, and the card in the shade, that show the
+running voice note: a red dot, the clock, the level meter, Pause or Resume,
+and Stop.
+_Avoid_: recording widget, mini player, voice bar
+
+**Recording session**:
+One run of the microphone: started from the add sheet's Record audio, held by
+the Android foreground service, ended by Stop. A session belongs to one note
+until it ends.
+_Avoid_: recording, take, capture
+
 ## Fork maintenance
 
 **Upstream**:

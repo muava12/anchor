@@ -5,8 +5,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../app/router/app_routes.dart';
+import '../../../core/ids.dart';
 import '../../../core/motion/haptics.dart';
 import '../../../core/motion/springs.dart';
 import '../../../core/network/connectivity_provider.dart';
@@ -546,8 +548,13 @@ class _NoteEditScreenState extends ConsumerState<NoteEditScreen>
 
   Future<void> _showAdd() async {
     if (_isReadOnly) return;
-    final file = await showAddSheet(context);
-    if (file == null || !mounted) return;
+    final outcome = await showAddSheet(context);
+    if (outcome == null || !mounted) return;
+    if (outcome is AddSheetRecord) {
+      await _toggleRecording();
+      return;
+    }
+    final file = (outcome as AddSheetFile).file;
     final kind = AttachmentKind.of(mimeType: file.mime, filename: file.name);
     final l10n = context.l10n;
     final attachments = ref.read(noteAttachmentsRepositoryProvider);
@@ -640,7 +647,7 @@ class _NoteEditScreenState extends ConsumerState<NoteEditScreen>
     try {
       await attachments.checkSize(recording.path);
       await attachments.addAttachment(
-        recording.noteId,
+        await _recordingTarget(recording.noteId),
         recording.path,
         'audio/mp4',
         name,
@@ -670,6 +677,33 @@ class _NoteEditScreenState extends ConsumerState<NoteEditScreen>
         kind: SnackbarKind.error,
       );
     }
+  }
+
+  /// The note a finished recording belongs to. A note deleted, or a new note
+  /// thrown away, while the microphone ran is gone by now, so the audio goes
+  /// into a note of its own instead of being lost.
+  Future<String> _recordingTarget(String noteId) async {
+    final notes = ref.read(notesRepositoryProvider);
+    if (await notes.getNote(noteId) != null) return noteId;
+    final at = DateTime.now();
+    final note = Note(
+      id: newId(),
+      title:
+          'Voice note · ${DateFormat.MMMd().format(at)}, '
+          '${DateFormat.Hm().format(at)}',
+      content: '',
+      updatedAt: at.toUtc(),
+      isSynced: false,
+    );
+    await notes.createNote(note);
+    if (mounted) {
+      AppSnackbar.show(
+        context,
+        context.l10n.recordingMovedToNewNote,
+        kind: SnackbarKind.info,
+      );
+    }
+    return note.id;
   }
 
   /// The recorder bar, while this note is the one recording.
@@ -1069,7 +1103,6 @@ class _NoteEditScreenState extends ConsumerState<NoteEditScreen>
                 isTitleFocused: _titleFocus.hasFocus,
                 titleHistory: _titleHistory,
                 onAddAttachment: _showAdd,
-                onRecord: () => unawaited(_toggleRecording()),
                 aboveToolbar: _recordingBar(),
               ),
             ),

@@ -21,8 +21,8 @@ import 'package:anchor/features/notes/presentation/editor/slash_hint.dart';
 import 'package:anchor/features/notes/presentation/editor/slash_menu.dart';
 import 'package:anchor/features/notes/presentation/note_edit_screen.dart';
 import 'package:anchor/features/notes/presentation/widgets/note_chips.dart';
-import 'package:anchor/features/notes/presentation/widgets/recording_bar.dart';
 import 'package:anchor/features/notes/presentation/widgets/read_only_bottom_bar.dart';
+import 'package:anchor/features/notes/presentation/widgets/recording_bar.dart';
 import 'package:anchor/features/recording/application/recording_controller.dart';
 import 'package:anchor/features/recording/domain/recording.dart';
 import 'package:anchor/features/reminders/data/notification_gateway.dart';
@@ -1326,7 +1326,6 @@ void main() {
         'Checklist',
         'Bullet list',
         'Add picture or audio',
-        'Record audio',
         'Undo',
         'Redo',
         'Hide keyboard',

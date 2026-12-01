@@ -56,13 +56,12 @@ class _FakeRecorder extends Fake implements RecordPlatform {
 
 class _FakeCompressor implements ImageCompressor {
   @override
-  Future<CompressedImage> compress(SourceImage image) async =>
-      CompressedImage(
-        path: image.path,
-        mime: image.mime,
-        originalSize: 1024,
-        compressedSize: 512,
-      );
+  Future<CompressedImage> compress(SourceImage image) async => CompressedImage(
+    path: image.path,
+    mime: image.mime,
+    originalSize: 1024,
+    compressedSize: 512,
+  );
 }
 
 void main() {
@@ -96,7 +95,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    AddedFile? added;
+    AddSheetOutcome? added;
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -128,7 +127,8 @@ void main() {
     await waitFor(tester, () => added != null);
 
     expect(recorder.isOn, isFalse);
-    expect(added!.path, recorder.path);
-    expect(File(added!.path).existsSync(), isTrue);
+    final file = (added! as AddSheetFile).file;
+    expect(file.path, recorder.path);
+    expect(File(file.path).existsSync(), isTrue);
   });
 }

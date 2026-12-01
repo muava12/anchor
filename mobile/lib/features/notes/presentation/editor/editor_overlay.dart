@@ -37,7 +37,6 @@ class EditorOverlay extends StatelessWidget {
     required this.isTitleFocused,
     required this.titleHistory,
     required this.onAddAttachment,
-    required this.onRecord,
     this.aboveToolbar,
     this.editorMood,
   });
@@ -55,9 +54,6 @@ class EditorOverlay extends StatelessWidget {
   final UndoHistoryController titleHistory;
 
   final VoidCallback onAddAttachment;
-
-  /// Starts or stops a voice note for the open note.
-  final VoidCallback onRecord;
 
   /// Drawn above the tools in the same card: the recorder bar while a voice
   /// note runs.
@@ -167,8 +163,6 @@ class EditorOverlay extends StatelessWidget {
         }
       case EditorTool.add:
         onAddAttachment();
-      case EditorTool.record:
-        onRecord();
       case EditorTool.outdent:
         controller.indentBy(-1);
       case EditorTool.indent:

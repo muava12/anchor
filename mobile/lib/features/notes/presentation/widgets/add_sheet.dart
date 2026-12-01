@@ -33,8 +33,27 @@ import 'audio_playback.dart';
 
 typedef AddedFile = ({String path, String mime, String name});
 
-Future<AddedFile?> showAddSheet(BuildContext context) {
-  return showAnchorSheet<AddedFile>(
+/// What the add sheet did: added a file, or asked for a voice note.
+///
+/// The voice note itself is not recorded here: on Android the foreground
+/// recorder owns the microphone and its bar stays in the editor, so this only
+/// says "start one".
+sealed class AddSheetOutcome {
+  const AddSheetOutcome();
+}
+
+class AddSheetFile extends AddSheetOutcome {
+  const AddSheetFile(this.file);
+
+  final AddedFile file;
+}
+
+class AddSheetRecord extends AddSheetOutcome {
+  const AddSheetRecord();
+}
+
+Future<AddSheetOutcome?> showAddSheet(BuildContext context) {
+  return showAnchorSheet<AddSheetOutcome>(
     context,
     semanticLabel: context.l10n.addToNote,
     builder: (_) => const _AddSheet(),
@@ -116,9 +135,9 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
     String finalPath = photo.path;
     String finalMime = photo.mime;
     try {
-      final result = await ref.read(imageCompressorProvider).compress(
-        SourceImage(path: photo.path, mime: photo.mime),
-      );
+      final result = await ref
+          .read(imageCompressorProvider)
+          .compress(SourceImage(path: photo.path, mime: photo.mime));
       finalPath = result.path;
       finalMime = result.mime;
     } catch (_) {
@@ -126,11 +145,13 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
     }
 
     if (!mounted) return;
-    Navigator.of(context).pop<AddedFile>((
-      path: finalPath,
-      mime: finalMime,
-      name: path.basename(finalPath),
-    ));
+    Navigator.of(context).pop<AddSheetOutcome>(
+      AddSheetFile((
+        path: finalPath,
+        mime: finalMime,
+        name: path.basename(finalPath),
+      )),
+    );
   }
 
   Future<void> _pickAudio() async {
@@ -148,9 +169,20 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
       );
       return;
     }
-    Navigator.of(
-      context,
-    ).pop<AddedFile>((path: file.path!, mime: mime, name: file.name));
+    Navigator.of(context).pop<AddSheetOutcome>(
+      AddSheetFile((path: file.path!, mime: mime, name: file.name)),
+    );
+  }
+
+  /// Android hands the microphone to the foreground recorder: the sheet asks
+  /// for a voice note and closes, and the bar in the editor takes over. iOS has
+  /// no such service, so it records here as it always did.
+  void _startRecording() {
+    if (Platform.isAndroid) {
+      Navigator.of(context).pop<AddSheetOutcome>(const AddSheetRecord());
+      return;
+    }
+    unawaited(_record());
   }
 
   Future<void> _record() async {
@@ -259,11 +291,9 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
     if (file == null) return;
     _file = null;
     unawaited(_player.stop());
-    Navigator.of(context).pop<AddedFile>((
-      path: file,
-      mime: 'audio/mp4',
-      name: path.basename(file),
-    ));
+    Navigator.of(context).pop<AddSheetOutcome>(
+      AddSheetFile((path: file, mime: 'audio/mp4', name: path.basename(file))),
+    );
   }
 
   Future<void> _discard() async {
@@ -351,7 +381,7 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
                       first: _Option(
                         icon: LucideIcons.mic,
                         label: l10n.addRecordAudio,
-                        onTap: _record,
+                        onTap: _startRecording,
                       ),
                       second: _Option(
                         icon: LucideIcons.fileAudio,
