@@ -1280,6 +1280,7 @@ void main() {
         'Checklist',
         'Bullet list',
         'Add picture or audio',
+        'Record audio',
         'Undo',
         'Redo',
         'Hide keyboard',
@@ -2489,7 +2490,6 @@ void main() {
     final editor = tester.widget<RichTextEditor>(find.byType(RichTextEditor));
     expect(editor.focusNode.hasFocus, isTrue);
   });
-
 }
 
 class PlatformCalls {

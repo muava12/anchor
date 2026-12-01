@@ -104,7 +104,14 @@ class RecordingController extends Notifier<ActiveRecording?> {
   }
 
   /// A recording that ended while the app was away, waiting to be attached.
-  Future<FinishedRecording?> takeFinished() => _channel.drainFinished();
+  Future<FinishedRecording?> takeFinished() async {
+    try {
+      return await _channel.drainFinished();
+    } catch (_) {
+      // No service on this phone (a test, or a platform without one).
+      return null;
+    }
+  }
 
   Future<ActiveRecording?> _read() async {
     try {

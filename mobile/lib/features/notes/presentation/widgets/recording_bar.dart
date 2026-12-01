@@ -48,7 +48,7 @@ class RecordingBar extends StatelessWidget {
       container: true,
       label: context.l10n.recordingElapsed(time),
       child: Container(
-        height: compact ? 48 : 56,
+        height: compact ? 48 : 56, // off-scale: the two bar heights, as drawn.
         margin: const EdgeInsets.fromLTRB(
           AnchorTokens.space16,
           0,
@@ -57,12 +57,14 @@ class RecordingBar extends StatelessWidget {
         ),
         padding: const EdgeInsets.only(
           left: AnchorTokens.space16,
-          right: AnchorTokens.space6,
+          right: AnchorTokens.space6, // off-scale: 6 px, as drawn.
         ),
         decoration: BoxDecoration(
           color: colors.appSurface,
           border: Border.all(color: colors.appBorder),
-          borderRadius: BorderRadius.circular(AnchorTokens.radius3xl),
+          borderRadius: BorderRadius.circular(
+            AnchorTokens.radius3xl,
+          ), // off-scale: 20 px pill.
         ),
         child: Row(
           spacing: AnchorTokens.space12,
@@ -83,14 +85,21 @@ class RecordingBar extends StatelessWidget {
               ),
             if (!compact) Expanded(child: RecordingMeter(levels: levels)),
             _PauseButton(
-              size: compact ? 36 : 44,
+              size: compact
+                  ? 36
+                  : 44, // off-scale: 44, or 36 with the keyboard open.
               paused: paused,
               onTap: onPauseResume,
             ),
             SizedBox(
-              width: compact ? AnchorTokens.space8 : AnchorTokens.space10,
+              width: compact
+                  ? AnchorTokens.space8
+                  : AnchorTokens.space10, // off-scale: the design draws 10 px.
             ),
-            _StopButton(size: compact ? 36 : 44, onTap: onStop),
+            _StopButton(
+              size: compact ? 36 : 44, // off-scale: the pause button's size.
+              onTap: onStop,
+            ),
           ],
         ),
       ),
@@ -111,8 +120,8 @@ class RecordingMeter extends StatelessWidget {
 
   final List<double> levels;
 
-  static const double _minHeight = 6;
-  static const double _maxHeight = 25;
+  static const double _minHeight = 6; // off-scale: the shortest bar, as drawn.
+  static const double _maxHeight = 25; // off-scale: the tallest bar, as drawn.
 
   @override
   Widget build(BuildContext context) {
@@ -120,7 +129,7 @@ class RecordingMeter extends StatelessWidget {
     final shown = _spread(levels);
     return ExcludeSemantics(
       child: SizedBox(
-        height: 28,
+        height: 28, // off-scale: the meter track, as drawn.
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -132,7 +141,9 @@ class RecordingMeter extends StatelessWidget {
                 height: _minHeight + (_maxHeight - _minHeight) * level,
                 decoration: BoxDecoration(
                   color: color,
-                  borderRadius: BorderRadius.circular(AnchorTokens.space2),
+                  borderRadius: BorderRadius.circular(
+                    AnchorTokens.space2,
+                  ), // off-scale: the bars are 2 px round, as drawn.
                 ),
               ),
           ],
@@ -260,7 +271,7 @@ class _Time extends StatelessWidget {
       text,
       style: AppTypography.secondary
           .copyWith(
-            fontSize: 17,
+            fontSize: 17, // off-scale: the design's clock is 17 px.
             fontWeight: AnchorTokens.fontWeightSemibold,
             color: context.anchor.appText,
           )
@@ -299,7 +310,7 @@ class _PauseButton extends StatelessWidget {
         ),
         child: Center(
           child: CustomPaint(
-            size: Size.square(size < 40 ? 18 : 20),
+            size: Size.square(size < 40 ? 18 : 20), // off-scale: 20 or 18.
             painter: _PauseGlyphPainter(color: colors.appText, paused: paused),
           ),
         ),
