@@ -37,6 +37,8 @@ class EditorOverlay extends StatelessWidget {
     required this.isTitleFocused,
     required this.titleHistory,
     required this.onAddAttachment,
+    required this.onRecord,
+    this.aboveToolbar,
     this.editorMood,
   });
 
@@ -53,6 +55,13 @@ class EditorOverlay extends StatelessWidget {
   final UndoHistoryController titleHistory;
 
   final VoidCallback onAddAttachment;
+
+  /// Starts or stops a voice note for the open note.
+  final VoidCallback onRecord;
+
+  /// Drawn above the tools in the same card: the recorder bar while a voice
+  /// note runs.
+  final Widget? aboveToolbar;
 
   final EditorMoodTool? editorMood;
 
@@ -76,6 +85,7 @@ class EditorOverlay extends StatelessWidget {
                   model: isWriting ? _modelOf(editor) : null,
                   editor: editor,
                   palette: palette,
+                  above: aboveToolbar,
                   onTool: (tool) => _useTool(context, editor, tool),
                   onLineStyle: controller.applyLineStyle,
                 ),
@@ -153,6 +163,8 @@ class EditorOverlay extends StatelessWidget {
         }
       case EditorTool.add:
         onAddAttachment();
+      case EditorTool.record:
+        onRecord();
       case EditorTool.outdent:
         controller.indentBy(-1);
       case EditorTool.indent:
@@ -231,6 +243,7 @@ class _EditorToolbarView extends StatefulWidget {
     required this.palette,
     required this.onTool,
     required this.onLineStyle,
+    this.above,
   });
 
   /// Null while nothing has focus.
@@ -239,6 +252,9 @@ class _EditorToolbarView extends StatefulWidget {
   final EditorPalette palette;
   final ValueChanged<EditorTool> onTool;
   final ValueChanged<LineKind> onLineStyle;
+
+  /// Sits above the tools, inside the same card.
+  final Widget? above;
 
   @override
   State<_EditorToolbarView> createState() => _EditorToolbarViewState();
@@ -277,12 +293,17 @@ class _EditorToolbarViewState extends State<_EditorToolbarView> {
   @override
   Widget build(BuildContext context) {
     final bar = _bar;
-    if (bar != null && bar.model == _model && bar.palette == widget.palette) {
+    final above = widget.above;
+    if (bar != null &&
+        bar.model == _model &&
+        bar.palette == widget.palette &&
+        bar.above == above) {
       return bar;
     }
     return _bar = EditorToolbar(
       model: _model,
       palette: widget.palette,
+      above: above,
       onTool: (tool) => widget.onTool(tool),
       onLineStyle: (kind) => widget.onLineStyle(kind),
     );

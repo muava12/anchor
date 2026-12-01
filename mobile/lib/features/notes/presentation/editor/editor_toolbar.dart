@@ -16,12 +16,16 @@ class EditorToolbar extends StatefulWidget {
     required this.palette,
     required this.onTool,
     required this.onLineStyle,
+    this.above,
   });
 
   final EditorToolbarModel model;
   final EditorPalette palette;
   final ValueChanged<EditorTool> onTool;
   final ValueChanged<LineKind> onLineStyle;
+
+  /// Drawn above the tools, inside the same card: the recorder bar.
+  final Widget? above;
 
   static const double _padding = AnchorTokens.space4;
 
@@ -107,6 +111,7 @@ class _EditorToolbarState extends State<EditorToolbar> {
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  ?widget.above,
                   if (model.hasLineStyles)
                     LineStylesRow(
                       lineKind: model.lineKind,

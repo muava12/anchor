@@ -40,7 +40,9 @@ class RecordingBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.anchor;
-    final label = context.l10n.recordingTitle;
+    final label = paused
+        ? context.l10n.recordingPaused
+        : context.l10n.recordingTitle;
     final time = recordingTimeLabel(elapsed);
     return Semantics(
       container: true,

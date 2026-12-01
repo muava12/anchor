@@ -2687,6 +2687,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordingStop => 'Stop';
 
   @override
+  String get recordingPaused => 'Paused';
+
+  @override
+  String get recordingServiceFailed => 'Could not start recording. Try again.';
+
+  @override
   String get recordingDiscard => 'Discard';
 
   @override

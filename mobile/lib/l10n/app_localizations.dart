@@ -4040,6 +4040,18 @@ abstract class AppLocalizations {
   /// **'Stop'**
   String get recordingStop;
 
+  /// Label of a voice note that is paused, in the sheet, the bar and the card in the shade.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get recordingPaused;
+
+  /// Toast when the recorder could not open the microphone, so the voice note never started.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start recording. Try again.'**
+  String get recordingServiceFailed;
+
   /// Button that throws away the recording without adding it to the note.
   ///
   /// In en, this message translates to:
