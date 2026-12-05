@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -49,10 +51,13 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     // another app does not show them.
     // Covering on the way out means the switch to another app, and the
     // thumbnail the system keeps, show the cover and not the note. The gate
-    // asks the device on the way back, after the grace check.
+    // asks the device on the way back, after the grace check. Leaving the
+    // screen is also a use of the app, so the grace window starts here.
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
-      ref.read(appLockControllerProvider.notifier).lock();
+      final controller = ref.read(appLockControllerProvider.notifier);
+      unawaited(controller.markUsed(DateTime.now()));
+      controller.lock();
       return;
     }
     if (state == AppLifecycleState.resumed) {

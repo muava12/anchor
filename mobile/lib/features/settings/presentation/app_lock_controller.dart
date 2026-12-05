@@ -90,13 +90,13 @@ class AppLockController extends _$AppLockController {
   /// True while the system prompt is up, so the pause it causes does not lock.
   bool _asking = false;
 
-  /// The last time the device let the person in. A return inside the grace
-  /// window does not ask again.
-  DateTime? lastUnlockedAt;
+  /// The last time the person used the app: the moment the device let them in,
+  /// or the moment the app left the screen. The grace window counts from here.
+  DateTime? lastUsedAt;
 
   @override
   bool build() {
-    lastUnlockedAt = ref.read(appBootstrapProvider).lastUnlockedAt;
+    lastUsedAt = ref.read(appBootstrapProvider).lastUsedAt;
     return ref.read(appLockEnabledProvider);
   }
 
@@ -112,18 +112,32 @@ class AppLockController extends _$AppLockController {
     state = false;
   }
 
-  /// True when the last unlock is inside the grace window, so a quick return
-  /// does not ask the device again.
+  /// True when the last use is inside the grace window, so a quick return does
+  /// not ask the device again.
   bool isWithinGrace(DateTime now) {
-    final at = lastUnlockedAt;
+    final at = lastUsedAt;
     final minutes = ref.read(appLockGraceMinutesProvider);
     if (at == null || minutes <= 0) return false;
     return now.difference(at) < Duration(minutes: minutes);
   }
 
+  /// Records a use of the app without a prompt, so the grace window starts
+  /// again. Called the moment the app leaves the screen.
+  Future<void> markUsed(DateTime at) async {
+    lastUsedAt = at;
+    try {
+      await ref.read(preferencesRepositoryProvider).setLastUsedAt(at);
+    } catch (error) {
+      AppLogger.instance.warn(
+        LogTags.auth,
+        'Could not save the last use time: $error',
+      );
+    }
+  }
+
   @visibleForTesting
-  void debugMarkUnlocked(DateTime at) {
-    lastUnlockedAt = at;
+  void debugMarkUsed(DateTime at) {
+    lastUsedAt = at;
   }
 
   /// Asks the device to authenticate the person and uncovers the notes.
@@ -138,14 +152,14 @@ class AppLockController extends _$AppLockController {
           .authenticate();
       if (!didAuthenticate) return AppLockProblem.interrupted;
       final now = DateTime.now();
-      lastUnlockedAt = now;
+      lastUsedAt = now;
       state = false;
       try {
-        await ref.read(preferencesRepositoryProvider).setLastUnlockedAt(now);
+        await ref.read(preferencesRepositoryProvider).setLastUsedAt(now);
       } catch (error) {
         AppLogger.instance.warn(
           LogTags.auth,
-          'Could not save the last unlock time: $error',
+          'Could not save the last use time: $error',
         );
       }
       return null;
