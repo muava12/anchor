@@ -41,6 +41,8 @@ import '../../server/data/server_info_provider.dart';
 import '../../sync/data/sync_compatibility.dart';
 import '../../sync/presentation/compatibility_messages.dart';
 import 'app_lock_controller.dart';
+import 'app_pin_controller.dart';
+import 'app_pin_sheets.dart';
 import 'editor_preferences_controller.dart';
 import 'motion_speed_controller.dart';
 import 'theme_preferences_controller.dart';
@@ -386,11 +388,27 @@ class _EditorPreview extends StatelessWidget {
 class _SecuritySection extends ConsumerWidget {
   const _SecuritySection();
 
+  /// Turning the lock on needs a PIN first; turning it off needs the PIN.
   Future<void> _setAppLock(
     BuildContext context,
     WidgetRef ref,
     bool isEnabled,
   ) async {
+    final pins = ref.read(appPinControllerProvider.notifier);
+    final hasPin = await pins.hasPin();
+    if (!context.mounted) return;
+    if (isEnabled && !hasPin) {
+      final pin = await showCreatePinSheet(context);
+      if (pin == null || !context.mounted) return;
+      await pins.setPin(pin);
+      if (!context.mounted) return;
+    }
+    // A lock left on from before PINs existed has nothing to check, so the
+    // person can always turn that one off.
+    if (!isEnabled && hasPin) {
+      final isVerified = await showVerifyPinSheet(context);
+      if (!isVerified || !context.mounted) return;
+    }
     final problem = await ref
         .read(appLockControllerProvider.notifier)
         .setEnabled(isEnabled);
@@ -400,12 +418,24 @@ class _SecuritySection extends ConsumerWidget {
       context,
       title: l10n.settingsAppLock,
       message: switch (problem) {
-        AppLockProblem.noCredentials => l10n.appLockNoCredentials,
         AppLockProblem.interrupted => l10n.appLockInterrupted,
+        AppLockProblem.pinMissing => l10n.appPinMissing,
       },
       confirmLabel: l10n.commonDone,
       hasCancel: false,
     );
+  }
+
+  /// Asks for the current PIN, then a new one twice, and saves it.
+  Future<void> _changePin(BuildContext context, WidgetRef ref) async {
+    final pins = ref.read(appPinControllerProvider.notifier);
+    final hasPin = await pins.hasPin();
+    if (!context.mounted) return;
+    final pin = hasPin
+        ? await showChangePinSheet(context)
+        : await showCreatePinSheet(context);
+    if (pin == null || !context.mounted) return;
+    await pins.setPin(pin);
   }
 
   @override
@@ -464,6 +494,14 @@ class _SecuritySection extends ConsumerWidget {
               ),
             ),
           ),
+          if (isEnabled)
+            GroupedListTile(
+              icon: LucideIcons.hash,
+              label: l10n.appPinChange,
+              subtitle: l10n.appPinChangeHelp,
+              showChevron: true,
+              onTap: () => _changePin(context, ref),
+            ),
         ],
       ),
     );

@@ -6,73 +6,69 @@ import 'package:anchor/core/theme/app_theme.dart';
 import 'package:anchor/core/widgets/app_buttons.dart';
 import 'package:anchor/features/settings/presentation/app_lock_controller.dart';
 import 'package:anchor/features/settings/presentation/app_lock_gate.dart';
+import 'package:anchor/features/settings/presentation/app_pin_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:local_auth/local_auth.dart';
-import 'package:mocktail/mocktail.dart';
+
+import 'fake_pin_preferences.dart';
 
 class _FakeAuthenticator implements DeviceAuthenticator {
-  _FakeAuthenticator({this.succeeds = true, this.failure, this.holds = false});
+  _FakeAuthenticator({
+    this.outcome = DeviceAuthOutcome.unlocked,
+    this.holds = false,
+  });
 
-  final bool succeeds;
-
-  /// Thrown instead of returning, to stand in for a device that cannot prompt.
-  final Object? failure;
+  /// What the device answers.
+  final DeviceAuthOutcome outcome;
 
   /// While true the prompt stays up, so a test can look at the cover first.
   final bool holds;
 
-  final _answers = <Completer<bool>>[];
+  final _answers = <Completer<DeviceAuthOutcome>>[];
 
   int calls = 0;
 
   /// Lets the newest held prompt finish.
-  void answer(bool didAuthenticate) {
-    _answers.last.complete(didAuthenticate);
+  void answer(DeviceAuthOutcome answer) {
+    _answers.last.complete(answer);
   }
 
   @override
-  Future<bool> authenticate() {
+  Future<DeviceAuthOutcome> authenticate() {
     calls++;
     if (holds) {
-      final answer = Completer<bool>();
+      final answer = Completer<DeviceAuthOutcome>();
       _answers.add(answer);
       return answer.future;
     }
-    if (failure != null) return Future.error(failure!);
-    return Future.value(succeeds);
+    return Future.value(outcome);
   }
 }
 
 AppBootstrap _bootstrap({
   required bool isLocked,
-  DateTime? lastUnlockedAt,
+  DateTime? lastUsedAt,
   int graceMinutes = 5,
 }) => AppBootstrap(
   appLockEnabled: isLocked,
   lockGraceMinutes: graceMinutes,
-  lastUnlockedAt: lastUnlockedAt,
+  lastUsedAt: lastUsedAt,
   userId: 'user-1',
 );
-
-class _MockPreferences extends Mock implements PreferencesRepository {}
 
 ProviderContainer _container({
   required bool isLocked,
   required DeviceAuthenticator authenticator,
-  DateTime? lastUnlockedAt,
+  DateTime? lastUsedAt,
   int graceMinutes = 5,
 }) {
-  final preferences = _MockPreferences();
-  when(() => preferences.setAppLockEnabled(any())).thenAnswer((_) async {});
-  when(() => preferences.setLastUnlockedAt(any())).thenAnswer((_) async {});
-  final container = ProviderContainer(
+  final preferences = FakePinPreferences();  final container = ProviderContainer(
     overrides: [
       appBootstrapProvider.overrideWithValue(
         _bootstrap(
           isLocked: isLocked,
-          lastUnlockedAt: lastUnlockedAt,
+          lastUsedAt: lastUsedAt,
           graceMinutes: graceMinutes,
         ),
       ),
@@ -88,14 +84,14 @@ Future<_FakeAuthenticator> _pump(
   WidgetTester tester, {
   required bool isLocked,
   _FakeAuthenticator? authenticator,
-  DateTime? lastUnlockedAt,
+  DateTime? lastUsedAt,
   int graceMinutes = 5,
 }) async {
   final auth = authenticator ?? _FakeAuthenticator();
   final container = _container(
     isLocked: isLocked,
     authenticator: auth,
-    lastUnlockedAt: lastUnlockedAt,
+    lastUsedAt: lastUsedAt,
     graceMinutes: graceMinutes,
   );
 
@@ -152,44 +148,53 @@ void main() {
     );
     expect(find.byType(AppLockScreen), findsOneWidget);
 
-    auth.answer(true);
+    auth.answer(DeviceAuthOutcome.unlocked);
     await tester.pumpAndSettle();
 
     expect(find.byType(AppLockScreen), findsNothing);
     expect(find.text('a note about the harbour'), findsOneWidget);
   });
 
-  testWidgets('keeps the cover and says so when the person cancels', (
+  testWidgets('keeps the cover and says so when the prompt fails', (
     tester,
   ) async {
     await _pump(
       tester,
       isLocked: true,
-      authenticator: _FakeAuthenticator(succeeds: false),
+      authenticator: _FakeAuthenticator(outcome: DeviceAuthOutcome.failed),
     );
 
     expect(find.byType(AppLockScreen), findsOneWidget);
     expect(find.text('The device did not unlock. Try again.'), findsOneWidget);
   });
 
-  testWidgets('keeps the cover when the device has no screen lock', (
+  testWidgets('opens the PIN pad when the person cancels the prompt', (
     tester,
   ) async {
     await _pump(
       tester,
       isLocked: true,
-      authenticator: _FakeAuthenticator(
-        failure: LocalAuthException(
-          code: LocalAuthExceptionCode.noCredentialsSet,
-        ),
-      ),
+      authenticator: _FakeAuthenticator(outcome: DeviceAuthOutcome.dismissed),
     );
 
-    expect(find.byType(AppLockScreen), findsOneWidget);
-    expect(
-      find.text('Set a screen lock on this device first.'),
-      findsOneWidget,
+    expect(find.byType(AppLockScreen), findsNothing);
+    expect(find.byType(AppPinScreen), findsOneWidget);
+    expect(find.text('Enter your PIN'), findsOneWidget);
+  });
+
+  testWidgets('opens the PIN pad when the device cannot prompt', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      isLocked: true,
+      authenticator: _FakeAuthenticator(outcome: DeviceAuthOutcome.unavailable),
     );
+
+    expect(find.byType(AppLockScreen), findsNothing);
+    expect(find.byType(AppPinScreen), findsOneWidget);
+    // The pad is the whole way in, so no message about the device is due.
+    expect(find.text('Enter your PIN'), findsOneWidget);
   });
 
   testWidgets('covers the notes again when the app goes to the background', (
@@ -200,27 +205,52 @@ void main() {
       isLocked: true,
       authenticator: _FakeAuthenticator(holds: true),
     );
-    auth.answer(true);
+    auth.answer(DeviceAuthOutcome.unlocked);
     await tester.pumpAndSettle();
     expect(find.byType(AppLockScreen), findsNothing);
 
-    // The default grace is five minutes, so push the unlock out of it.
+    // The default grace is five minutes, so push the last use out of it.
     final container = ProviderScope.containerOf(
       tester.element(find.byType(AppLockGate)),
     );
-    container
-        .read(appLockControllerProvider.notifier)
-        .debugMarkUnlocked(
-          DateTime.now().subtract(const Duration(minutes: 10)),
-        );
 
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    container
+        .read(appLockControllerProvider.notifier)
+        .debugMarkUsed(DateTime.now().subtract(const Duration(minutes: 10)));
     // A paused app draws no frame, so the cover shows on the way back.
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
 
     expect(find.byType(AppLockScreen), findsOneWidget);
     expect(auth.calls, 2);
+  });
+
+  testWidgets('a return inside the grace of the last use does not ask', (
+    tester,
+  ) async {
+    final auth = await _pump(tester, isLocked: true);
+    await tester.pumpAndSettle();
+    expect(auth.calls, 1);
+
+    // The person keeps using the app well past the first unlock's window.
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(AppLockGate)),
+    );
+    container
+        .read(appLockControllerProvider.notifier)
+        .debugMarkUsed(DateTime.now().subtract(const Duration(minutes: 10)));
+
+    // They leave now and come straight back.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+
+    expect(
+      auth.calls,
+      1,
+      reason: 'the grace must count from the last use, not the first unlock',
+    );
   });
 
   testWidgets('a return inside the grace window does not ask again', (
@@ -236,7 +266,7 @@ void main() {
     );
     container
         .read(appLockControllerProvider.notifier)
-        .debugMarkUnlocked(DateTime.now());
+        .debugMarkUsed(DateTime.now());
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
@@ -254,7 +284,7 @@ void main() {
     );
     container
         .read(appLockControllerProvider.notifier)
-        .debugMarkUnlocked(DateTime.now());
+        .debugMarkUsed(DateTime.now());
 
     container.read(appLockControllerProvider.notifier).lock();
     await tester.pump();
@@ -271,7 +301,7 @@ void main() {
     container.read(appLockGraceMinutesProvider.notifier).set(0);
     container
         .read(appLockControllerProvider.notifier)
-        .debugMarkUnlocked(DateTime.now());
+        .debugMarkUsed(DateTime.now());
 
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
@@ -297,7 +327,7 @@ void main() {
     final auth = await _pump(
       tester,
       isLocked: true,
-      lastUnlockedAt: DateTime.now().subtract(const Duration(minutes: 1)),
+      lastUsedAt: DateTime.now().subtract(const Duration(minutes: 1)),
     );
 
     expect(auth.calls, 0, reason: 'the persisted grace must skip the prompt');
@@ -311,7 +341,7 @@ void main() {
     final auth = await _pump(
       tester,
       isLocked: true,
-      lastUnlockedAt: DateTime.now().subtract(const Duration(minutes: 10)),
+      lastUsedAt: DateTime.now().subtract(const Duration(minutes: 10)),
     );
 
     expect(auth.calls, 1);

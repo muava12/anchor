@@ -644,7 +644,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAppLockHelp =>
-      'Ask for your fingerprint, face or screen lock each time Notesx opens.';
+      'Ask for your fingerprint or face, or your PIN, each time Notesx opens.';
 
   @override
   String get settingsLockGrace => 'Re-lock after';
@@ -674,13 +674,76 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLockAsking => 'Waiting for the device…';
 
   @override
-  String get appLockNoCredentials => 'Set a screen lock on this device first.';
-
-  @override
   String get appLockInterrupted => 'The device did not unlock. Try again.';
 
   @override
   String get appLockReason => 'Unlock Notesx to read your notes.';
+
+  @override
+  String get appPinUsePin => 'Use PIN';
+
+  @override
+  String get appPinTitle => 'Enter your PIN';
+
+  @override
+  String get appPinSubtitle => 'Unlock with your 4-digit Anchor PIN.';
+
+  @override
+  String get appPinCreateTitle => 'Create a PIN';
+
+  @override
+  String get appPinCreateSubtitle =>
+      'Pick 4 digits. You need the PIN when the device does not unlock.';
+
+  @override
+  String get appPinConfirmTitle => 'Repeat the PIN';
+
+  @override
+  String get appPinMismatch => 'The PINs do not match. Start again.';
+
+  @override
+  String get appPinWrong => 'Wrong PIN.';
+
+  @override
+  String appPinWrongTriesLeft(int count) {
+    return 'Wrong PIN. $count tries left.';
+  }
+
+  @override
+  String appPinLockedOut(int seconds) {
+    return 'Too many tries. Try again in $seconds s.';
+  }
+
+  @override
+  String get appPinForgot => 'Forgot PIN?';
+
+  @override
+  String get appPinForgotTitle => 'Turn off the app lock?';
+
+  @override
+  String get appPinForgotBody =>
+      'The app lock turns off and you can read your notes. The notes stay on this device. The PIN is forgotten, so set a new one when you turn the lock back on.';
+
+  @override
+  String get appPinForgotConfirm => 'Turn off';
+
+  @override
+  String get appPinChange => 'Change PIN';
+
+  @override
+  String get appPinChangeHelp => 'Pick a new 4-digit PIN.';
+
+  @override
+  String get appPinChangeTitle => 'Choose a new PIN';
+
+  @override
+  String get appPinEnterCurrent => 'Enter your current PIN';
+
+  @override
+  String get appPinMissing => 'Set a PIN before turning on the app lock.';
+
+  @override
+  String get appPinDelete => 'Delete digit';
 
   @override
   String get settingsMotion => 'Motion';

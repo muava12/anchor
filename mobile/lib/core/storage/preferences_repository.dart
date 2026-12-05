@@ -4,6 +4,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../features/reminders/domain/snoozed_occurrences.dart';
+import '../../features/settings/domain/app_pin.dart';
+import '../../features/settings/domain/app_pin_attempts.dart';
 import '../network/custom_headers.dart';
 import '../theme/note_typography.dart';
 import 'secure_storage_provider.dart';
@@ -265,22 +267,57 @@ class PreferencesRepository {
     );
   }
 
-  Future<DateTime?> getLastUnlockedAt() async {
-    final value = await _storage.read(key: StorageKeys.lastUnlockedAt);
+  Future<DateTime?> getLastUsedAt() async {
+    final value = await _storage.read(key: StorageKeys.lastUsedAt);
     final millis = int.tryParse(value ?? '');
     return millis == null ? null : DateTime.fromMillisecondsSinceEpoch(millis);
   }
 
-  Future<void> setLastUnlockedAt(DateTime? at) async {
+  Future<void> setLastUsedAt(DateTime? at) async {
     if (at == null) {
-      await _storage.delete(key: StorageKeys.lastUnlockedAt);
+      await _storage.delete(key: StorageKeys.lastUsedAt);
       return;
     }
     await _storage.write(
-      key: StorageKeys.lastUnlockedAt,
+      key: StorageKeys.lastUsedAt,
       value: at.millisecondsSinceEpoch.toString(),
     );
   }
+
+  /// The salt and hash of the app PIN, or null when the person has none.
+  Future<AppPinRecord?> getAppPinRecord() async {
+    final value = await _storage.read(key: StorageKeys.appPin);
+    if (value == null) return null;
+    try {
+      return AppPinRecord.fromJson(jsonDecode(value));
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Future<void> setAppPinRecord(AppPinRecord? record) => record == null
+      ? _storage.delete(key: StorageKeys.appPin)
+      : _storage.write(
+          key: StorageKeys.appPin,
+          value: jsonEncode(record.toJson()),
+        );
+
+  /// Wrong PINs and the wait after too many. Kept, so a restart does not
+  /// hand back five fresh tries.
+  Future<AppPinAttempts> getAppPinAttempts() async {
+    final value = await _storage.read(key: StorageKeys.appPinAttempts);
+    if (value == null) return const AppPinAttempts();
+    try {
+      return AppPinAttempts.fromJson(jsonDecode(value));
+    } on FormatException {
+      return const AppPinAttempts();
+    }
+  }
+
+  Future<void> setAppPinAttempts(AppPinAttempts attempts) => _storage.write(
+    key: StorageKeys.appPinAttempts,
+    value: jsonEncode(attempts.toJson()),
+  );
 
   Future<String?> getMotionSpeedName() =>
       _storage.read(key: StorageKeys.motionSpeed);

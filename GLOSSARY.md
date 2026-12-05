@@ -26,6 +26,27 @@ _Avoid_: tight mode, small mode
 The note density with line height 1.55.
 _Avoid_: normal mode, default mode
 
+## App lock
+
+**App lock**:
+The cover over the notes while the app is closed. Entry needs a fingerprint,
+a face, or the app PIN.
+_Avoid_: app lock screen, password screen
+
+**App PIN**:
+The 4-digit code the person sets inside Anchor. It opens the app lock when
+biometrics are unavailable, or when the person picks it on the sheet.
+_Avoid_: passcode, lock code, device PIN
+
+**Biometric sheet**:
+The Android sheet that asks for a fingerprint or a face. Anchor starts it in
+biometrics-only mode, so one button leaves it: Use PIN.
+_Avoid_: fingerprint dialog, biometric dialog
+
+**Device unlock**:
+The phone's own screen lock. The app lock never asks for it.
+_Avoid_: device PIN, screen lock fallback
+
 ## Motion
 
 **Animation latency**:
@@ -85,6 +106,24 @@ _Avoid_: our repo, local anchor
 **Upstream sync**:
 A merge of upstream commits into the fork, followed by the four gates.
 _Avoid_: rebase, update, pull
+
+## App lock
+
+**App lock**:
+The cover over the notes that asks the device for the screen lock or the
+person's biometrics before the notes show again.
+_Avoid_: PIN lock, passcode, password
+
+**Lock grace**:
+The time the app stays open after the person leaves it. A return inside the
+grace shows the notes without the device prompt. The settings row labels it
+"Re-lock after".
+_Avoid_: timeout, auto lock delay, session timeout
+
+**Last use**:
+The last moment the person used the app: the unlock, or the moment the app
+left the screen. The lock grace counts from the last use.
+_Avoid_: last unlock, last activity timestamp
 
 ## Quick actions
 
