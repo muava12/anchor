@@ -88,6 +88,7 @@ dependencies:
 
   # App lock (device biometrics or screen lock)
   local_auth: ^3.0.2
+  local_auth_android: ^2.3.0
 
   # Utilities
   path_provider: ^2.1.6

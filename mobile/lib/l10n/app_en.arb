@@ -880,7 +880,7 @@
   "@settingsAppLock": {
     "description": "Switch in Settings that covers the notes until the device authenticates the person."
   },
-  "settingsAppLockHelp": "Ask for your fingerprint, face or screen lock each time Notesx opens.",
+  "settingsAppLockHelp": "Ask for your fingerprint or face, or your PIN, each time Notesx opens.",
   "@settingsAppLockHelp": {
     "description": "Under the app lock switch: what turning it on does."
   },
@@ -916,10 +916,6 @@
   "@appLockAsking": {
     "description": "Button label on the cover while the system prompt is up."
   },
-  "appLockNoCredentials": "Set a screen lock on this device first.",
-  "@appLockNoCredentials": {
-    "description": "Shown on the cover when the device has no screen lock and no enrolled biometrics."
-  },
   "appLockInterrupted": "The device did not unlock. Try again.",
   "@appLockInterrupted": {
     "description": "Shown on the cover when the system stopped the prompt or the person cancelled it."
@@ -927,6 +923,96 @@
   "appLockReason": "Unlock Notesx to read your notes.",
   "@appLockReason": {
     "description": "Reason the device's own unlock prompt shows for the app lock."
+  },
+  "appPinUsePin": "Use PIN",
+  "@appPinUsePin": {
+    "description": "Button on the device's fingerprint sheet and on the cover that opens the app's own PIN pad."
+  },
+  "appPinTitle": "Enter your PIN",
+  "@appPinTitle": {
+    "description": "Heading of the PIN pad that unlocks the app."
+  },
+  "appPinSubtitle": "Unlock with your 4-digit Anchor PIN.",
+  "@appPinSubtitle": {
+    "description": "Under the PIN pad heading: what the PIN does."
+  },
+  "appPinCreateTitle": "Create a PIN",
+  "@appPinCreateTitle": {
+    "description": "Sheet title for making the app PIN."
+  },
+  "appPinCreateSubtitle": "Pick 4 digits. You need the PIN when the device does not unlock.",
+  "@appPinCreateSubtitle": {
+    "description": "Under the create PIN title: what the PIN is for."
+  },
+  "appPinConfirmTitle": "Repeat the PIN",
+  "@appPinConfirmTitle": {
+    "description": "Create PIN sheet, second step: type the same digits again."
+  },
+  "appPinMismatch": "The PINs do not match. Start again.",
+  "@appPinMismatch": {
+    "description": "Shown when the repeated PIN differs from the first one."
+  },
+  "appPinWrong": "Wrong PIN.",
+  "@appPinWrong": {
+    "description": "Shown after a wrong PIN when no tries are left before the wait."
+  },
+  "appPinWrongTriesLeft": "Wrong PIN. {count} tries left.",
+  "@appPinWrongTriesLeft": {
+    "description": "Shown after a wrong PIN: how many tries are left before the wait.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appPinLockedOut": "Too many tries. Try again in {seconds} s.",
+  "@appPinLockedOut": {
+    "description": "Shown on the PIN pad while the wait after too many wrong PINs runs.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "appPinForgot": "Forgot PIN?",
+  "@appPinForgot": {
+    "description": "Button under the PIN pad that turns the app lock off."
+  },
+  "appPinForgotTitle": "Turn off the app lock?",
+  "@appPinForgotTitle": {
+    "description": "Title of the dialog behind Forgot PIN."
+  },
+  "appPinForgotBody": "The app lock turns off and you can read your notes. The notes stay on this device. The PIN is forgotten, so set a new one when you turn the lock back on.",
+  "@appPinForgotBody": {
+    "description": "Body of the dialog behind Forgot PIN: what turning the lock off does."
+  },
+  "appPinForgotConfirm": "Turn off",
+  "@appPinForgotConfirm": {
+    "description": "Button in the Forgot PIN dialog that turns the app lock off."
+  },
+  "appPinChange": "Change PIN",
+  "@appPinChange": {
+    "description": "Settings row that replaces the app PIN."
+  },
+  "appPinChangeHelp": "Pick a new 4-digit PIN.",
+  "@appPinChangeHelp": {
+    "description": "Under the Change PIN row: what it does."
+  },
+  "appPinChangeTitle": "Choose a new PIN",
+  "@appPinChangeTitle": {
+    "description": "Create PIN sheet title when the person replaces an existing PIN."
+  },
+  "appPinEnterCurrent": "Enter your current PIN",
+  "@appPinEnterCurrent": {
+    "description": "Sheet title that asks for the PIN before turning the lock off or replacing it."
+  },
+  "appPinMissing": "Set a PIN before turning on the app lock.",
+  "@appPinMissing": {
+    "description": "Shown when the app lock cannot turn on because no PIN exists."
+  },
+  "appPinDelete": "Delete digit",
+  "@appPinDelete": {
+    "description": "Screen reader label of the PIN pad's backspace key."
   },
   "settingsMotion": "Motion",
   "@settingsMotion": {
