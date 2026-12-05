@@ -27,6 +27,8 @@ class StorageKeys {
   static const appLockEnabled = 'security_app_lock_enabled';
   static const lockGraceMinutes = 'security_lock_grace_minutes';
   static const lastUsedAt = 'security_last_used_at';
+  static const appPin = 'security_app_pin';
+  static const appPinAttempts = 'security_app_pin_attempts';
   static const motionSpeed = 'motion_speed';
   static const backupFolder = 'backup_folder_uri';
   static const backupAutomatic = 'backup_automatic';

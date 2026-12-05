@@ -1195,7 +1195,7 @@ abstract class AppLocalizations {
   /// Under the app lock switch: what turning it on does.
   ///
   /// In en, this message translates to:
-  /// **'Ask for your fingerprint, face or screen lock each time Notesx opens.'**
+  /// **'Ask for your fingerprint or face, or your PIN, each time Notesx opens.'**
   String get settingsAppLockHelp;
 
   /// Row in Security that picks how long the app stays open after the person leaves it.
@@ -1246,12 +1246,6 @@ abstract class AppLocalizations {
   /// **'Waiting for the device…'**
   String get appLockAsking;
 
-  /// Shown on the cover when the device has no screen lock and no enrolled biometrics.
-  ///
-  /// In en, this message translates to:
-  /// **'Set a screen lock on this device first.'**
-  String get appLockNoCredentials;
-
   /// Shown on the cover when the system stopped the prompt or the person cancelled it.
   ///
   /// In en, this message translates to:
@@ -1263,6 +1257,128 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlock Notesx to read your notes.'**
   String get appLockReason;
+
+  /// Button on the device's fingerprint sheet and on the cover that opens the
+  /// app's own PIN pad.
+  ///
+  /// In en, this message translates to:
+  /// **'Use PIN'**
+  String get appPinUsePin;
+
+  /// Heading of the PIN pad that unlocks the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your PIN'**
+  String get appPinTitle;
+
+  /// Under the PIN pad heading: what the PIN does.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with your 4-digit Anchor PIN.'**
+  String get appPinSubtitle;
+
+  /// Sheet title for making the app PIN.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a PIN'**
+  String get appPinCreateTitle;
+
+  /// Under the create PIN title: what the PIN is for.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick 4 digits. You need the PIN when the device does not unlock.'**
+  String get appPinCreateSubtitle;
+
+  /// Create PIN sheet, second step: type the same digits again.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat the PIN'**
+  String get appPinConfirmTitle;
+
+  /// Shown when the repeated PIN differs from the first one.
+  ///
+  /// In en, this message translates to:
+  /// **'The PINs do not match. Start again.'**
+  String get appPinMismatch;
+
+  /// Shown after a wrong PIN when no tries are left before the wait.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong PIN.'**
+  String get appPinWrong;
+
+  /// Shown after a wrong PIN: how many tries are left before the wait.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong PIN. {count} tries left.'**
+  String appPinWrongTriesLeft(int count);
+
+  /// Shown on the PIN pad while the wait after too many wrong PINs runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Try again in {seconds} s.'**
+  String appPinLockedOut(int seconds);
+
+  /// Button under the PIN pad that turns the app lock off.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot PIN?'**
+  String get appPinForgot;
+
+  /// Title of the dialog behind Forgot PIN.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off the app lock?'**
+  String get appPinForgotTitle;
+
+  /// Body of the dialog behind Forgot PIN: what turning the lock off does.
+  ///
+  /// In en, this message translates to:
+  /// **'The app lock turns off and you can read your notes. The notes stay on this device. The PIN is forgotten, so set a new one when you turn the lock back on.'**
+  String get appPinForgotBody;
+
+  /// Button in the Forgot PIN dialog that turns the app lock off.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get appPinForgotConfirm;
+
+  /// Settings row that replaces the app PIN.
+  ///
+  /// In en, this message translates to:
+  /// **'Change PIN'**
+  String get appPinChange;
+
+  /// Under the Change PIN row: what it does.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a new 4-digit PIN.'**
+  String get appPinChangeHelp;
+
+  /// Create PIN sheet title when the person replaces an existing PIN.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new PIN'**
+  String get appPinChangeTitle;
+
+  /// Sheet title that asks for the PIN before turning the lock off or
+  /// replacing it.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current PIN'**
+  String get appPinEnterCurrent;
+
+  /// Shown when the app lock cannot turn on because no PIN exists.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a PIN before turning on the app lock.'**
+  String get appPinMissing;
+
+  /// Screen reader label of the PIN pad's backspace key.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete digit'**
+  String get appPinDelete;
 
   /// Setting that picks how much the app animates.
   ///

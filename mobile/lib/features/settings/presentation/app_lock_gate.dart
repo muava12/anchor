@@ -6,10 +6,22 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/context_extensions.dart';
 import '../../../core/theme/tokens/anchor_tokens.dart';
+import '../../../core/widgets/anchor_dialog.dart';
 import '../../../core/widgets/anchor_logo.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../l10n/l10n.dart';
 import 'app_lock_controller.dart';
+import 'app_pin_controller.dart';
+import 'app_pin_screen.dart';
+
+/// Which way the cover asks the person in.
+enum _LockStep {
+  /// The device's own prompt, with a button that leads to the PIN pad.
+  device,
+
+  /// Anchor's own PIN pad.
+  pin,
+}
 
 /// Covers the app while the lock is on and the device has not authenticated the
 /// person.
@@ -28,6 +40,11 @@ class AppLockGate extends ConsumerStatefulWidget {
 
 class _AppLockGateState extends ConsumerState<AppLockGate>
     with WidgetsBindingObserver {
+  /// The cover's only state: one value says which way it asks, so the device
+  /// prompt and the PIN pad can never both be up.
+  _LockStep _step = _LockStep.device;
+
+  /// The message under the cover or the pad, set by the last device answer.
   AppLockProblem? _problem;
 
   @override
@@ -73,13 +90,71 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
       controller.uncover();
       return;
     }
-    _unlock();
+    _askDevice();
   }
 
-  Future<void> _unlock() async {
-    final problem = await ref.read(appLockControllerProvider.notifier).unlock();
+  /// Asks the device, then moves the cover: away when the person got in, to
+  /// the PIN pad when they want the PIN instead, or to the message.
+  Future<void> _askDevice() async {
+    final outcome = await ref.read(appLockControllerProvider.notifier).unlock();
     if (!mounted) return;
-    setState(() => _problem = problem);
+    setState(() {
+      switch (outcome) {
+        case DeviceAuthOutcome.unlocked:
+          _step = _LockStep.device;
+          _problem = null;
+        case DeviceAuthOutcome.dismissed:
+          _step = _LockStep.pin;
+          _problem = null;
+        case DeviceAuthOutcome.unavailable:
+          // No fingerprint to ask for, so the pad is the only way in.
+          _step = _LockStep.pin;
+          _problem = null;
+        case DeviceAuthOutcome.failed:
+          _step = _LockStep.device;
+          _problem = AppLockProblem.interrupted;
+      }
+    });
+  }
+
+  void _usePin() {
+    setState(() {
+      _step = _LockStep.pin;
+      _problem = null;
+    });
+  }
+
+  /// The PIN pad accepted the PIN, so the notes show, exactly as after the
+  /// device let the person in.
+  Future<void> _acceptPin() async {
+    await ref.read(appLockControllerProvider.notifier).acceptUnlock();
+    if (!mounted) return;
+    setState(() {
+      _step = _LockStep.device;
+      _problem = null;
+    });
+  }
+
+  /// The person forgot the PIN, so the lock turns off and the notes show.
+  ///
+  /// The PIN is forgotten too: the dialog says so, and turning the lock back on
+  /// asks for a new one. Notes are not encrypted and the lock only hides them,
+  /// so a forgotten PIN must not be a dead end.
+  Future<void> _turnOffLock() async {
+    final confirmed = await showAnchorDialog(
+      context,
+      title: context.l10n.appPinForgotTitle,
+      message: context.l10n.appPinForgotBody,
+      confirmLabel: context.l10n.appPinForgotConfirm,
+    );
+    if (!confirmed || !mounted) return;
+    await ref.read(appPinControllerProvider.notifier).clearPin();
+    await ref.read(appLockControllerProvider.notifier).setEnabled(false);
+    if (!mounted) return;
+    setState(() {
+      _step = _LockStep.device;
+      _problem = null;
+    });
   }
 
   @override
@@ -95,7 +170,17 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
         ),
         if (isLocked)
           Positioned.fill(
-            child: AppLockScreen(problem: _problem, onUnlock: _unlock),
+            child: switch (_step) {
+              _LockStep.device => AppLockScreen(
+                problem: _problem,
+                onUsePin: _usePin,
+                onUnlock: _askDevice,
+              ),
+              _LockStep.pin => AppPinScreen(
+                onUnlocked: _acceptPin,
+                onForgotPin: _turnOffLock,
+              ),
+            },
           ),
       ],
     );
@@ -104,10 +189,20 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
 
 /// The cover itself. The gate decides when to ask the device.
 class AppLockScreen extends StatefulWidget {
-  const AppLockScreen({super.key, required this.onUnlock, this.problem});
+  const AppLockScreen({
+    super.key,
+    required this.onUnlock,
+    required this.onUsePin,
+    this.problem,
+  });
 
   final AppLockProblem? problem;
+
+  /// Asks the device again.
   final Future<void> Function() onUnlock;
+
+  /// Leaves the device prompt alone and opens the PIN pad.
+  final VoidCallback onUsePin;
 
   @override
   State<AppLockScreen> createState() => _AppLockScreenState();
@@ -125,7 +220,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
 
   String? _message(BuildContext context) => switch (widget.problem) {
     null => null,
-    AppLockProblem.noCredentials => context.l10n.appLockNoCredentials,
+    AppLockProblem.pinMissing => context.l10n.appPinMissing,
     AppLockProblem.interrupted => context.l10n.appLockInterrupted,
   };
 
@@ -164,9 +259,16 @@ class _AppLockScreenState extends State<AppLockScreen> {
                 ),
                 const SizedBox(height: AnchorTokens.space24),
                 AppButton(
-                  label: _isAsking ? l10n.appLockAsking : l10n.appLockUnlock,
-                  icon: _isAsking ? null : LucideIcons.fingerprint,
+                  label: l10n.appPinUsePin,
+                  icon: _isAsking ? null : LucideIcons.hash,
                   hasShadow: true,
+                  onPressed: _isAsking ? null : widget.onUsePin,
+                ),
+                const SizedBox(height: AnchorTokens.space8),
+                AppButton(
+                  label: _isAsking ? l10n.appLockAsking : l10n.appLockUnlock,
+                  kind: AppButtonKind.secondary,
+                  icon: _isAsking ? null : LucideIcons.fingerprint,
                   onPressed: _isAsking ? null : _ask,
                 ),
               ],

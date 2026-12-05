@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:local_auth_android/local_auth_android.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../app/app_bootstrap.dart';
@@ -9,23 +10,40 @@ import '../../../core/logging/app_logger.dart';
 import '../../../core/logging/log_tags.dart';
 import '../../../core/storage/preferences_repository.dart';
 import '../../../l10n/l10n.dart';
+import 'app_pin_controller.dart';
 
 part 'app_lock_controller.g.dart';
 
 /// Why the app lock could not be turned on, or could not let the person in.
 enum AppLockProblem {
-  /// The device has no screen lock and no enrolled biometrics.
-  noCredentials,
-
   /// The system stopped the prompt: a lockout, or another prompt already up.
   interrupted,
+
+  /// The app lock cannot be on without an app PIN.
+  pinMissing,
+}
+
+/// What the device's own prompt answered.
+enum DeviceAuthOutcome {
+  /// The person proved it is them.
+  unlocked,
+
+  /// The person closed the prompt, or pressed its one button, which says
+  /// "Use PIN". That button means they want Anchor's own PIN pad instead.
+  dismissed,
+
+  /// The device has no screen lock, no enrolled biometrics, or no sensor.
+  unavailable,
+
+  /// The system stopped the prompt: a lockout, or another prompt already up.
+  failed,
 }
 
 /// The device's own authentication, behind an interface so tests can stand in
 /// for it.
 abstract interface class DeviceAuthenticator {
-  /// True when the person proved it is them.
-  Future<bool> authenticate();
+  /// What the device answered.
+  Future<DeviceAuthOutcome> authenticate();
 }
 
 @Riverpod(keepAlive: true)
@@ -41,14 +59,48 @@ class LocalDeviceAuthenticator implements DeviceAuthenticator {
   final LocalAuthentication _auth;
 
   @override
-  Future<bool> authenticate() {
-    return _auth.authenticate(
-      localizedReason: deviceL10n().appLockReason,
-      // The screen lock is the fallback, so a device without biometrics works.
-      biometricOnly: false,
-      // The prompt survives the settings screen the person may have to open.
-      persistAcrossBackgrounding: true,
-    );
+  Future<DeviceAuthOutcome> authenticate() async {
+    final l10n = deviceL10n();
+    try {
+      final didAuthenticate = await _auth.authenticate(
+        localizedReason: l10n.appLockReason,
+        // Biometrics only, so the system sheet does not offer the device PIN.
+        // Its single button is the way to Anchor's own PIN pad, and pressing
+        // it answers `dismissed`, which opens that pad.
+        biometricOnly: true,
+        // The prompt survives the settings screen the person may have to open.
+        persistAcrossBackgrounding: true,
+        // Only Android is given a message: iOS keeps the plugin's defaults.
+        authMessages: [
+          AndroidAuthMessages(cancelButton: l10n.appPinUsePin),
+        ],
+      );
+      return didAuthenticate
+          ? DeviceAuthOutcome.unlocked
+          : DeviceAuthOutcome.dismissed;
+    } on LocalAuthException catch (error) {
+      AppLogger.instance.warn(
+        LogTags.auth,
+        'App lock prompt failed: ${error.code.name}',
+      );
+      return switch (error.code) {
+        LocalAuthExceptionCode.userCanceled => DeviceAuthOutcome.dismissed,
+        LocalAuthExceptionCode.noCredentialsSet ||
+        LocalAuthExceptionCode.noBiometricsEnrolled ||
+        LocalAuthExceptionCode.noBiometricHardware =>
+          DeviceAuthOutcome.unavailable,
+        _ => DeviceAuthOutcome.failed,
+      };
+    } on PlatformException catch (error) {
+      // Older Android versions answer this way on a device with no screen lock.
+      AppLogger.instance.warn(
+        LogTags.auth,
+        'App lock prompt failed: ${error.code}',
+      );
+      return error.code == 'NotAvailable' || error.code == 'NotEnrolled'
+          ? DeviceAuthOutcome.unavailable
+          : DeviceAuthOutcome.failed;
+    }
   }
 }
 
@@ -142,60 +194,58 @@ class AppLockController extends _$AppLockController {
 
   /// Asks the device to authenticate the person and uncovers the notes.
   ///
-  /// Returns null when the person got in, or the problem when they did not.
-  Future<AppLockProblem?> unlock() async {
-    if (_asking) return null;
+  /// The answer says what the cover does next: open the PIN pad, show the
+  /// message, or nothing.
+  Future<DeviceAuthOutcome> unlock() async {
+    // A second ask while the prompt is up answers nothing useful, so it goes
+    // to the PIN pad instead.
+    if (_asking) return DeviceAuthOutcome.dismissed;
     _asking = true;
     try {
-      final didAuthenticate = await ref
+      final outcome = await ref
           .read(deviceAuthenticatorProvider)
           .authenticate();
-      if (!didAuthenticate) return AppLockProblem.interrupted;
-      final now = DateTime.now();
-      lastUsedAt = now;
-      state = false;
-      try {
-        await ref.read(preferencesRepositoryProvider).setLastUsedAt(now);
-      } catch (error) {
-        AppLogger.instance.warn(
-          LogTags.auth,
-          'Could not save the last use time: $error',
-        );
-      }
-      return null;
-    } on LocalAuthException catch (error) {
-      AppLogger.instance.warn(
-        LogTags.auth,
-        'App lock prompt failed: ${error.code.name}',
-      );
-      return switch (error.code) {
-        LocalAuthExceptionCode.noCredentialsSet ||
-        LocalAuthExceptionCode.noBiometricsEnrolled ||
-        LocalAuthExceptionCode.noBiometricHardware =>
-          AppLockProblem.noCredentials,
-        _ => AppLockProblem.interrupted,
-      };
-    } on PlatformException catch (error) {
-      // Older Android versions answer this way on a device with no screen lock.
-      AppLogger.instance.warn(
-        LogTags.auth,
-        'App lock prompt failed: ${error.code}',
-      );
-      return error.code == 'NotAvailable' || error.code == 'NotEnrolled'
-          ? AppLockProblem.noCredentials
-          : AppLockProblem.interrupted;
-    } finally {
+      if (outcome == DeviceAuthOutcome.unlocked) await acceptUnlock();
+      return outcome;
+    } catch (error) {
+      // The adapter maps the platform errors, so this is unexpected.
+      AppLogger.instance.warn(LogTags.auth, 'App lock prompt failed: $error');
+      return DeviceAuthOutcome.failed;    } finally {
       _asking = false;
     }
   }
 
-  /// Turns the lock on or off, asking the device first.
+  /// Uncovers the notes because the person proved it is them: the device let
+  /// them in, or they typed the app PIN.
   ///
-  /// Returns null when it changed, or the problem when it did not.
+  /// The grace window counts from this moment, whichever way they got in. A
+  /// return inside the grace does not ask again, and leaving the screen counts
+  /// as a use, so the window starts at the last use.
+  Future<void> acceptUnlock() async {
+    final now = DateTime.now();
+    lastUsedAt = now;
+    state = false;
+    try {
+      await ref.read(preferencesRepositoryProvider).setLastUsedAt(now);
+    } catch (error) {
+      AppLogger.instance.warn(
+        LogTags.auth,
+        'Could not save the last use time: $error',
+      );
+    }
+  }
+
+  /// Turns the lock on or off.
+  ///
+  /// The lock cannot be on without a PIN, so turning it on without one is
+  /// refused. Turning it on does not ask the device: the caller checked the
+  /// PIN just before, and a second prompt right after feels broken.
   Future<AppLockProblem?> setEnabled(bool isEnabled) async {
     if (isEnabled) {
-      final problem = await unlock();
-      if (problem != null) return problem;
+      // One source of truth for the PIN, so the lock cannot turn on without
+      // one the pad could check.
+      final pins = await ref.read(appPinControllerProvider.future);
+      if (!pins.hasPin) return AppLockProblem.pinMissing;
     }
     await ref.read(appLockEnabledProvider.notifier).set(isEnabled);
     state = false;
