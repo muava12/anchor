@@ -715,8 +715,14 @@ void main() {
       return container;
     }
 
+    // A date still to come, so a launch keeps the card.
+    final ahead = DateTime.now().add(const Duration(days: 1));
+    final aheadDate =
+        '${ahead.year}-${ahead.month.toString().padLeft(2, '0')}-'
+        '${ahead.day.toString().padLeft(2, '0')}';
+
     Note pending(String id, int slot) =>
-        note(id: id, slot: slot, remindAt: '2099-01-01T09:00');
+        note(id: id, slot: slot, remindAt: '${aheadDate}T09:00');
 
     test('a launch leaves the notifications on screen alone', () async {
       final gateway = RecordingGateway();

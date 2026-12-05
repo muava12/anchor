@@ -113,13 +113,23 @@ Widget? buildListMarker(
   if (config.attrs.isChecklist) {
     final enabled = (config.enabled ?? true) && canEdit;
     final checkboxSize = NoteCheckBox.maxSize;
+    // A small note size draws a line shorter than the box. The line grows so
+    // that two rows keep a gap, and the box stays on its own line's middle.
+    final grow = math.max(
+      0.0,
+      (checkboxSize +
+              AnchorTokens.spaceXxs -
+              lineHeight -
+              2 * listLinePadding) /
+          2,
+    );
     final boxLeft = left + _checkboxInset;
     final targetLeft = math.max(
       0.0,
       boxLeft + (checkboxSize - AnchorTokens.sizeControlMedium) / 2,
     );
-    final targetHeight = lineHeight + 2 * listLinePadding;
-    final boxTop = listLinePadding + (lineHeight - checkboxSize) / 2;
+    final targetHeight = lineHeight + 2 * (listLinePadding + grow);
+    final boxTop = listLinePadding + grow + (lineHeight - checkboxSize) / 2;
     final text = line.toPlainText();
     final label = text.length > 1 ? text.substring(0, text.length - 1) : '';
     final checked = config.value;
@@ -128,14 +138,14 @@ Widget? buildListMarker(
         ? palette.background
         : context.anchor.checkMark;
     return ListLineLeading(
-      top: top,
-      bottom: bottom,
+      top: top + grow,
+      bottom: bottom + grow,
       guides: level,
       guideColor: guide,
-      guideReach: listLinePadding,
+      guideReach: listLinePadding + grow,
       markerRect: Rect.fromLTWH(
         targetLeft,
-        -listLinePadding,
+        -listLinePadding - grow,
         AnchorTokens.sizeControlMedium,
         targetHeight,
       ),
