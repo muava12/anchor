@@ -265,19 +265,19 @@ class PreferencesRepository {
     );
   }
 
-  Future<DateTime?> getLastUnlockedAt() async {
-    final value = await _storage.read(key: StorageKeys.lastUnlockedAt);
+  Future<DateTime?> getLastUsedAt() async {
+    final value = await _storage.read(key: StorageKeys.lastUsedAt);
     final millis = int.tryParse(value ?? '');
     return millis == null ? null : DateTime.fromMillisecondsSinceEpoch(millis);
   }
 
-  Future<void> setLastUnlockedAt(DateTime? at) async {
+  Future<void> setLastUsedAt(DateTime? at) async {
     if (at == null) {
-      await _storage.delete(key: StorageKeys.lastUnlockedAt);
+      await _storage.delete(key: StorageKeys.lastUsedAt);
       return;
     }
     await _storage.write(
-      key: StorageKeys.lastUnlockedAt,
+      key: StorageKeys.lastUsedAt,
       value: at.millisecondsSinceEpoch.toString(),
     );
   }

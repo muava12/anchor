@@ -66,6 +66,24 @@ _Avoid_: our repo, local anchor
 A merge of upstream commits into the fork, followed by the four gates.
 _Avoid_: rebase, update, pull
 
+## App lock
+
+**App lock**:
+The cover over the notes that asks the device for the screen lock or the
+person's biometrics before the notes show again.
+_Avoid_: PIN lock, passcode, password
+
+**Lock grace**:
+The time the app stays open after the person leaves it. A return inside the
+grace shows the notes without the device prompt. The settings row labels it
+"Re-lock after".
+_Avoid_: timeout, auto lock delay, session timeout
+
+**Last use**:
+The last moment the person used the app: the unlock, or the moment the app
+left the screen. The lock grace counts from the last use.
+_Avoid_: last unlock, last activity timestamp
+
 ## Quick actions
 
 **Quick action**:

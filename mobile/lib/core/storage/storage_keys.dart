@@ -26,7 +26,7 @@ class StorageKeys {
   static const openArchivedTags = 'notes_open_archived_tags';
   static const appLockEnabled = 'security_app_lock_enabled';
   static const lockGraceMinutes = 'security_lock_grace_minutes';
-  static const lastUnlockedAt = 'security_last_unlocked_at';
+  static const lastUsedAt = 'security_last_used_at';
   static const motionSpeed = 'motion_speed';
   static const backupFolder = 'backup_folder_uri';
   static const backupAutomatic = 'backup_automatic';
