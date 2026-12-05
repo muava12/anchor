@@ -26,6 +26,27 @@ _Avoid_: tight mode, small mode
 The note density with line height 1.55.
 _Avoid_: normal mode, default mode
 
+## App lock
+
+**App lock**:
+The cover over the notes while the app is closed. Entry needs a fingerprint,
+a face, or the app PIN.
+_Avoid_: app lock screen, password screen
+
+**App PIN**:
+The 4-digit code the person sets inside Anchor. It opens the app lock when
+biometrics are unavailable, or when the person picks it on the sheet.
+_Avoid_: passcode, lock code, device PIN
+
+**Biometric sheet**:
+The Android sheet that asks for a fingerprint or a face. Anchor starts it in
+biometrics-only mode, so one button leaves it: Use PIN.
+_Avoid_: fingerprint dialog, biometric dialog
+
+**Device unlock**:
+The phone's own screen lock. The app lock never asks for it.
+_Avoid_: device PIN, screen lock fallback
+
 ## Motion
 
 **Animation latency**:
