@@ -26,7 +26,7 @@ class FakePinPreferences extends Mock implements PreferencesRepository {
       attempts = invocation.positionalArguments.first as AppPinAttempts;
     });
     when(() => setAppLockEnabled(any())).thenAnswer((_) async {});
-    when(() => setLastUnlockedAt(captureAny())).thenAnswer((_) async {});
+    when(() => setLastUsedAt(captureAny())).thenAnswer((_) async {});
     when(() => setLockGraceMinutes(any())).thenAnswer((_) async {});
     when(() => setMotionSpeedName(any())).thenAnswer((_) async {});
     when(() => setThemeMode(any())).thenAnswer((_) async {});

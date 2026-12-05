@@ -83,7 +83,7 @@ void main() {
     expect(find.byType(AppPinScreen), findsNothing);
     expect(find.text('a note about the harbour'), findsOneWidget);
     expect(container.read(appLockControllerProvider), isFalse);
-    verify(() => preferences.setLastUnlockedAt(any())).called(1);
+    verify(() => preferences.setLastUsedAt(any())).called(1);
   });
 
   testWidgets('a wrong PIN keeps the cover and counts the tries left', (

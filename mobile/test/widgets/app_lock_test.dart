@@ -48,28 +48,27 @@ class _FakeAuthenticator implements DeviceAuthenticator {
 
 AppBootstrap _bootstrap({
   required bool isLocked,
-  DateTime? lastUnlockedAt,
+  DateTime? lastUsedAt,
   int graceMinutes = 5,
 }) => AppBootstrap(
   appLockEnabled: isLocked,
   lockGraceMinutes: graceMinutes,
-  lastUnlockedAt: lastUnlockedAt,
+  lastUsedAt: lastUsedAt,
   userId: 'user-1',
 );
 
 ProviderContainer _container({
   required bool isLocked,
   required DeviceAuthenticator authenticator,
-  DateTime? lastUnlockedAt,
+  DateTime? lastUsedAt,
   int graceMinutes = 5,
 }) {
-  final preferences = FakePinPreferences();
-  final container = ProviderContainer(
+  final preferences = FakePinPreferences();  final container = ProviderContainer(
     overrides: [
       appBootstrapProvider.overrideWithValue(
         _bootstrap(
           isLocked: isLocked,
-          lastUnlockedAt: lastUnlockedAt,
+          lastUsedAt: lastUsedAt,
           graceMinutes: graceMinutes,
         ),
       ),
@@ -85,14 +84,14 @@ Future<_FakeAuthenticator> _pump(
   WidgetTester tester, {
   required bool isLocked,
   _FakeAuthenticator? authenticator,
-  DateTime? lastUnlockedAt,
+  DateTime? lastUsedAt,
   int graceMinutes = 5,
 }) async {
   final auth = authenticator ?? _FakeAuthenticator();
   final container = _container(
     isLocked: isLocked,
     authenticator: auth,
-    lastUnlockedAt: lastUnlockedAt,
+    lastUsedAt: lastUsedAt,
     graceMinutes: graceMinutes,
   );
 
@@ -210,23 +209,48 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AppLockScreen), findsNothing);
 
-    // The default grace is five minutes, so push the unlock out of it.
+    // The default grace is five minutes, so push the last use out of it.
     final container = ProviderScope.containerOf(
       tester.element(find.byType(AppLockGate)),
     );
-    container
-        .read(appLockControllerProvider.notifier)
-        .debugMarkUnlocked(
-          DateTime.now().subtract(const Duration(minutes: 10)),
-        );
 
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    container
+        .read(appLockControllerProvider.notifier)
+        .debugMarkUsed(DateTime.now().subtract(const Duration(minutes: 10)));
     // A paused app draws no frame, so the cover shows on the way back.
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
 
     expect(find.byType(AppLockScreen), findsOneWidget);
     expect(auth.calls, 2);
+  });
+
+  testWidgets('a return inside the grace of the last use does not ask', (
+    tester,
+  ) async {
+    final auth = await _pump(tester, isLocked: true);
+    await tester.pumpAndSettle();
+    expect(auth.calls, 1);
+
+    // The person keeps using the app well past the first unlock's window.
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(AppLockGate)),
+    );
+    container
+        .read(appLockControllerProvider.notifier)
+        .debugMarkUsed(DateTime.now().subtract(const Duration(minutes: 10)));
+
+    // They leave now and come straight back.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+
+    expect(
+      auth.calls,
+      1,
+      reason: 'the grace must count from the last use, not the first unlock',
+    );
   });
 
   testWidgets('a return inside the grace window does not ask again', (
@@ -242,7 +266,7 @@ void main() {
     );
     container
         .read(appLockControllerProvider.notifier)
-        .debugMarkUnlocked(DateTime.now());
+        .debugMarkUsed(DateTime.now());
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
@@ -260,7 +284,7 @@ void main() {
     );
     container
         .read(appLockControllerProvider.notifier)
-        .debugMarkUnlocked(DateTime.now());
+        .debugMarkUsed(DateTime.now());
 
     container.read(appLockControllerProvider.notifier).lock();
     await tester.pump();
@@ -277,7 +301,7 @@ void main() {
     container.read(appLockGraceMinutesProvider.notifier).set(0);
     container
         .read(appLockControllerProvider.notifier)
-        .debugMarkUnlocked(DateTime.now());
+        .debugMarkUsed(DateTime.now());
 
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
@@ -303,7 +327,7 @@ void main() {
     final auth = await _pump(
       tester,
       isLocked: true,
-      lastUnlockedAt: DateTime.now().subtract(const Duration(minutes: 1)),
+      lastUsedAt: DateTime.now().subtract(const Duration(minutes: 1)),
     );
 
     expect(auth.calls, 0, reason: 'the persisted grace must skip the prompt');
@@ -317,7 +341,7 @@ void main() {
     final auth = await _pump(
       tester,
       isLocked: true,
-      lastUnlockedAt: DateTime.now().subtract(const Duration(minutes: 10)),
+      lastUsedAt: DateTime.now().subtract(const Duration(minutes: 10)),
     );
 
     expect(auth.calls, 1);
