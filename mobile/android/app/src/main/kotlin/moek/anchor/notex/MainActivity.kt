@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import moek.anchor.notex.backup.BackupFolderPlugin
 import moek.anchor.notex.photos.PhotoConverterPlugin
+import moek.anchor.notex.recorder.RecorderChannel
 import moek.anchor.notex.share.ShareFolderPlugin
 import moek.anchor.notex.reminders.FsiEscalationScheduler
 import moek.anchor.notex.reminders.ReminderActionChannel
@@ -46,6 +47,10 @@ class MainActivity : FlutterFragmentActivity() {
         ReminderActionChannel(
             this,
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "moek.anchor.notex/reminder_actions"),
+        )
+        RecorderChannel(
+            this,
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "moek.anchor.notex/recorder"),
         )
         LaunchExtrasChannel(
             this,

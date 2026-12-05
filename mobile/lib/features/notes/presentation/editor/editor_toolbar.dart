@@ -16,12 +16,21 @@ class EditorToolbar extends StatefulWidget {
     required this.palette,
     required this.onTool,
     required this.onLineStyle,
+    this.above,
+    this.showTools = true,
   });
 
   final EditorToolbarModel model;
   final EditorPalette palette;
   final ValueChanged<EditorTool> onTool;
   final ValueChanged<LineKind> onLineStyle;
+
+  /// Drawn above the tools, inside the same card: the recorder bar.
+  final Widget? above;
+
+  /// Whether the tool rows draw. The card stays for [above] while a voice note
+  /// records and the keyboard is down.
+  final bool showTools;
 
   static const double _padding = AnchorTokens.space4;
 
@@ -107,22 +116,25 @@ class _EditorToolbarState extends State<EditorToolbar> {
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (model.hasLineStyles)
-                    LineStylesRow(
-                      lineKind: model.lineKind,
-                      slotWidth: slot,
-                      onPick: (kind) {
-                        Haptics.selection();
-                        widget.onLineStyle(kind);
-                      },
+                  ?widget.above,
+                  if (widget.showTools) ...[
+                    if (model.hasLineStyles)
+                      LineStylesRow(
+                        lineKind: model.lineKind,
+                        slotWidth: slot,
+                        onPick: (kind) {
+                          Haptics.selection();
+                          widget.onLineStyle(kind);
+                        },
+                      ),
+                    Row(
+                      children: [
+                        ...model.start.map(tool),
+                        const Spacer(),
+                        ...model.end.map(tool),
+                      ],
                     ),
-                  Row(
-                    children: [
-                      ...model.start.map(tool),
-                      const Spacer(),
-                      ...model.end.map(tool),
-                    ],
-                  ),
+                  ],
                 ],
               );
             },

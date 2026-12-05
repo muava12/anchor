@@ -3735,6 +3735,18 @@
   "@recordingStop": {
     "description": "Verb: button that ends the recording."
   },
+  "recordingPaused": "Paused",
+  "@recordingPaused": {
+    "description": "Label of a voice note that is paused, in the sheet, the bar and the card in the shade."
+  },
+  "recordingServiceFailed": "Could not start recording. Try again.",
+  "@recordingServiceFailed": {
+    "description": "Toast when the recorder could not open the microphone, so the voice note never started."
+  },
+  "recordingMovedToNewNote": "The note was gone, so the recording went into a new note.",
+  "@recordingMovedToNewNote": {
+    "description": "Toast when a voice note finished recording but its note had been deleted or thrown away, so the audio was saved into a new note instead."
+  },
   "recordingDiscard": "Discard",
   "@recordingDiscard": {
     "description": "Button that throws away the recording without adding it to the note."

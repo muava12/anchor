@@ -5,8 +5,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../app/router/app_routes.dart';
+import '../../../core/ids.dart';
 import '../../../core/motion/haptics.dart';
 import '../../../core/motion/springs.dart';
 import '../../../core/network/connectivity_provider.dart';
@@ -23,6 +25,8 @@ import '../../journal/presentation/journal_providers.dart';
 import '../../journal/presentation/widgets/journal_date_time_sheet.dart';
 import '../../journal/presentation/widgets/journal_entry_meta_row.dart';
 import '../../journal/presentation/widgets/journal_mood_sheet.dart';
+import '../../recording/application/recording_controller.dart';
+import '../../recording/domain/recording.dart';
 import '../../reminders/presentation/reminder_permission_prompt.dart';
 import '../../reminders/presentation/reminder_sheet.dart';
 import '../../settings/presentation/editor_preferences_controller.dart';
@@ -55,6 +59,7 @@ import 'widgets/note_more_sheet.dart';
 import 'widgets/note_search_bar.dart';
 import 'widgets/note_surface.dart';
 import 'widgets/read_only_bottom_bar.dart';
+import 'widgets/recording_bar.dart';
 import 'widgets/share_sheet.dart';
 import 'widgets/title_input_formatter.dart';
 
@@ -183,6 +188,7 @@ class _NoteEditScreenState extends ConsumerState<NoteEditScreen>
     _titleFocus.addListener(_focusChanged);
     _editorFocus.addListener(_focusChanged);
     if (_openedAsNew) _draft.title.addListener(_updateEmptyNoteActions);
+    unawaited(_adoptRecording());
   }
 
   @override
@@ -542,8 +548,13 @@ class _NoteEditScreenState extends ConsumerState<NoteEditScreen>
 
   Future<void> _showAdd() async {
     if (_isReadOnly) return;
-    final file = await showAddSheet(context);
-    if (file == null || !mounted) return;
+    final outcome = await showAddSheet(context);
+    if (outcome == null || !mounted) return;
+    if (outcome is AddSheetRecord) {
+      await _toggleRecording();
+      return;
+    }
+    final file = (outcome as AddSheetFile).file;
     final kind = AttachmentKind.of(mimeType: file.mime, filename: file.name);
     final l10n = context.l10n;
     final attachments = ref.read(noteAttachmentsRepositoryProvider);
@@ -575,6 +586,140 @@ class _NoteEditScreenState extends ConsumerState<NoteEditScreen>
         );
       }
     }
+  }
+
+  /// Picks up a recording that is already running, and attaches one that ended
+  /// while the app was away, e.g. from the card in the shade.
+  Future<void> _adoptRecording() async {
+    final controller = ref.read(recordingControllerProvider.notifier);
+    await controller.restore();
+    final finished = await controller.takeFinished();
+    if (finished == null || !mounted) return;
+    await _attachRecording(finished);
+  }
+
+  /// Starts a voice note for this note, or stops the one that runs.
+  Future<void> _toggleRecording() async {
+    if (_isReadOnly) return _shakeReadOnly();
+    final controller = ref.read(recordingControllerProvider.notifier);
+    if (ref.read(recordingControllerProvider) != null) {
+      await _stopRecording();
+      return;
+    }
+    final id = _draft.noteId ?? await _draft.createNote();
+    if (!mounted) return;
+    final l10n = context.l10n;
+    final title = _draft.title.text.trim();
+    final failure = await controller.start(
+      noteId: id,
+      title: title.isEmpty ? l10n.recordingTitle : title,
+      labels: {
+        'recording': l10n.recordingTitle,
+        'paused': l10n.recordingPaused,
+        'pause': l10n.commonPause,
+        'resume': l10n.commonPlay,
+        'stop': l10n.recordingStop,
+      },
+    );
+    if (!mounted || failure == null) return;
+    AppSnackbar.show(
+      context,
+      failure == RecordingStartFailure.microphoneDenied
+          ? l10n.addMicDenied
+          : l10n.recordingServiceFailed,
+      kind: SnackbarKind.error,
+    );
+  }
+
+  Future<void> _stopRecording() async {
+    final controller = ref.read(recordingControllerProvider.notifier);
+    final finished = await controller.stop();
+    if (finished == null || !mounted) return;
+    await _attachRecording(finished);
+  }
+
+  /// Adds the audio the recorder service wrote to the note it was recorded
+  /// for, the same way the add sheet's own recording is added.
+  Future<void> _attachRecording(FinishedRecording recording) async {
+    final l10n = context.l10n;
+    final attachments = ref.read(noteAttachmentsRepositoryProvider);
+    final name = recording.path.split('/').last;
+    try {
+      await attachments.checkSize(recording.path);
+      await attachments.addAttachment(
+        await _recordingTarget(recording.noteId),
+        recording.path,
+        'audio/mp4',
+        name,
+      );
+      if (!mounted) return;
+      AppSnackbar.show(
+        context,
+        attachmentAddedLabel(
+          AttachmentKind.voiceNote,
+          l10n,
+          isOnline: ref.read(isOnlineProvider),
+        ),
+        kind: SnackbarKind.success,
+      );
+    } on AttachmentTooBigException {
+      if (!mounted) return;
+      AppSnackbar.show(
+        context,
+        l10n.attachmentTooBig,
+        kind: SnackbarKind.error,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      AppSnackbar.show(
+        context,
+        attachmentAddFailedLabel(AttachmentKind.voiceNote, l10n),
+        kind: SnackbarKind.error,
+      );
+    }
+  }
+
+  /// The note a finished recording belongs to. A note deleted, or a new note
+  /// thrown away, while the microphone ran is gone by now, so the audio goes
+  /// into a note of its own instead of being lost.
+  Future<String> _recordingTarget(String noteId) async {
+    final notes = ref.read(notesRepositoryProvider);
+    if (await notes.getNote(noteId) != null) return noteId;
+    final at = DateTime.now();
+    final note = Note(
+      id: newId(),
+      title:
+          'Voice note · ${DateFormat.MMMd().format(at)}, '
+          '${DateFormat.Hm().format(at)}',
+      content: '',
+      updatedAt: at.toUtc(),
+      isSynced: false,
+    );
+    await notes.createNote(note);
+    if (mounted) {
+      AppSnackbar.show(
+        context,
+        context.l10n.recordingMovedToNewNote,
+        kind: SnackbarKind.info,
+      );
+    }
+    return note.id;
+  }
+
+  /// The recorder bar, while this note is the one recording.
+  Widget? _recordingBar() {
+    final recording = ref.watch(recordingControllerProvider);
+    if (recording == null || !recording.belongsTo(_draft.noteId)) return null;
+    return RecordingBar(
+      elapsed: recording.elapsedAt(DateTime.now()),
+      levels: recording.levels,
+      paused: recording.paused,
+      compact: MediaQuery.viewInsetsOf(context).bottom > 0,
+      onPauseResume: () => unawaited(
+        ref.read(recordingControllerProvider.notifier).togglePause(),
+      ),
+      onStop: () => unawaited(_stopRecording()),
+    );
   }
 
   RichTextEditorState? get _editor => _editorKey.currentState;
@@ -958,6 +1103,7 @@ class _NoteEditScreenState extends ConsumerState<NoteEditScreen>
                 isTitleFocused: _titleFocus.hasFocus,
                 titleHistory: _titleHistory,
                 onAddAttachment: _showAdd,
+                aboveToolbar: _recordingBar(),
               ),
             ),
             if (_isReadOnly && note != null && !note.isDeleted)

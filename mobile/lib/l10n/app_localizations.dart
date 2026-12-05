@@ -4156,6 +4156,24 @@ abstract class AppLocalizations {
   /// **'Stop'**
   String get recordingStop;
 
+  /// Label of a voice note that is paused, in the sheet, the bar and the card in the shade.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get recordingPaused;
+
+  /// Toast when the recorder could not open the microphone, so the voice note never started.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start recording. Try again.'**
+  String get recordingServiceFailed;
+
+  /// Toast when a voice note finished recording but its note had been deleted or thrown away, so the audio was saved into a new note instead.
+  ///
+  /// In en, this message translates to:
+  /// **'The note was gone, so the recording went into a new note.'**
+  String get recordingMovedToNewNote;
+
   /// Button that throws away the recording without adding it to the note.
   ///
   /// In en, this message translates to:

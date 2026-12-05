@@ -2750,6 +2750,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordingStop => 'Stop';
 
   @override
+  String get recordingPaused => 'Paused';
+
+  @override
+  String get recordingServiceFailed => 'Could not start recording. Try again.';
+
+  @override
+  String get recordingMovedToNewNote =>
+      'The note was gone, so the recording went into a new note.';
+
+  @override
   String get recordingDiscard => 'Discard';
 
   @override

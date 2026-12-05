@@ -91,9 +91,7 @@ class RecordingGateway implements NotificationGateway {
     // override with a recent time via [pendingTimesOverride].
     final override = pendingTimesOverride;
     final stale = DateTime.now().subtract(const Duration(minutes: 10));
-    return {
-      for (final id in pending) id: override?.call(id) ?? stale,
-    };
+    return {for (final id in pending) id: override?.call(id) ?? stale};
   }
 
   @override
@@ -903,22 +901,28 @@ void main() {
       expect(gateway.scheduled, isEmpty);
     });
 
-    test('resyncAll reschedules every card and cancels the leftovers', () async {
-      final gateway = RecordingGateway(pending: [9]);
+    test(
+      'resyncAll reschedules every card and cancels the leftovers',
+      () async {
+        final gateway = RecordingGateway(pending: [9]);
 
-      final container = await start(gateway, Stream.value([pending('n1', 1)]));
-      await settle();
-      expect(gateway.cancelled, [9]);
-      expect(gateway.scheduled, [1]);
+        final container = await start(
+          gateway,
+          Stream.value([pending('n1', 1)]),
+        );
+        await settle();
+        expect(gateway.cancelled, [9]);
+        expect(gateway.scheduled, [1]);
 
-      // The OS still holds an id no note asks for.
-      gateway.pending.clear();
-      gateway.pending.add(9);
-      await container.read(reminderSchedulerProvider.notifier).resyncAll();
+        // The OS still holds an id no note asks for.
+        gateway.pending.clear();
+        gateway.pending.add(9);
+        await container.read(reminderSchedulerProvider.notifier).resyncAll();
 
-      expect(gateway.cancelled, [9, 9]);
-      expect(gateway.scheduled, [1, 1]);
-    });
+        expect(gateway.cancelled, [9, 9]);
+        expect(gateway.scheduled, [1, 1]);
+      },
+    );
 
     group('settling a repeating occurrence', () {
       // Daily, anchored yesterday so its next period is tomorrow and the OS
@@ -983,38 +987,41 @@ void main() {
         expect(last.at, nextPeriod);
       });
 
-      test('dismiss brings the period back after a snoozed occurrence', () async {
-        final gateway = RecordingGateway();
-        final preferences = StubPreferences()
-          ..snoozed = SnoozedOccurrences({
-            'n1': toWallClock(nowMinute.add(const Duration(minutes: 30))),
-          });
+      test(
+        'dismiss brings the period back after a snoozed occurrence',
+        () async {
+          final gateway = RecordingGateway();
+          final preferences = StubPreferences()
+            ..snoozed = SnoozedOccurrences({
+              'n1': toWallClock(nowMinute.add(const Duration(minutes: 30))),
+            });
 
-        final container = await start(
-          gateway,
-          Stream.value([daily()]),
-          preferences: preferences,
-          note: daily(),
-        );
-        await settle();
+          final container = await start(
+            gateway,
+            Stream.value([daily()]),
+            preferences: preferences,
+            note: daily(),
+          );
+          await settle();
 
-        await handleReminderAction(
-          const ReminderAction(
-            id: 7,
-            type: ReminderActionType.dismiss,
-            noteId: 'n1',
-          ),
-          gateway: gateway,
-          repo: container.read(notesRepositoryProvider),
-          preferences: preferences,
-          onResync: () =>
-              container.read(reminderSchedulerProvider.notifier).resyncAll(),
-        );
+          await handleReminderAction(
+            const ReminderAction(
+              id: 7,
+              type: ReminderActionType.dismiss,
+              noteId: 'n1',
+            ),
+            gateway: gateway,
+            repo: container.read(notesRepositoryProvider),
+            preferences: preferences,
+            onResync: () =>
+                container.read(reminderSchedulerProvider.notifier).resyncAll(),
+          );
 
-        expect(preferences.snoozed.contains('n1'), isFalse);
-        expect(gateway.rings.last.repeat, DateTimeComponents.time);
-        expect(gateway.rings.last.at, nextPeriod);
-      });
+          expect(preferences.snoozed.contains('n1'), isFalse);
+          expect(gateway.rings.last.repeat, DateTimeComponents.time);
+          expect(gateway.rings.last.at, nextPeriod);
+        },
+      );
     });
   });
 }
