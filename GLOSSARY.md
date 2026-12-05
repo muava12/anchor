@@ -63,6 +63,11 @@ _Avoid_: jank, frame cost
 The run of checked checklist blocks at the bottom of a checklist group.
 _Avoid_: done section, completed list
 
+**Checklist row gap**:
+The least empty space between two checklist rows. It holds at every note text
+size, even when a line box is shorter than the visual check size.
+_Avoid_: row spacing, item padding
+
 **Frozen block**:
 A checked checklist block with at least one unchecked descendant. It stays in
 place, and its children do not move, until every descendant is checked.
