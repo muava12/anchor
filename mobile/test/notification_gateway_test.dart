@@ -1,11 +1,16 @@
 import 'package:anchor/features/reminders/data/notification_gateway.dart';
 import 'package:anchor/features/reminders/data/reminder_actions.dart';
 import 'package:anchor/l10n/l10n.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockPlugin extends Mock implements FlutterLocalNotificationsPlugin {}
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   final english = lookupAppLocalizations(const Locale('en'));
 
   group('reminder channel tiers', () {
@@ -159,6 +164,64 @@ void main() {
 
       expect(important.dismissIsolate, NotificationDismissedIsolate.main);
       expect(silent.dismissIsolate, isNull);
+    });
+  });
+
+  group('the native stack leaves a posted card alone', () {
+    const channel = MethodChannel('moek.anchor.notex/reminder_actions');
+    TestDefaultBinaryMessenger messenger() =>
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+    late _MockPlugin plugin;
+    late List<String> calls;
+
+    setUp(() {
+      plugin = _MockPlugin();
+      calls = <String>[];
+      messenger().setMockMethodCallHandler(channel, (call) async {
+        calls.add(call.method);
+        return true;
+      });
+      addTearDown(() => messenger().setMockMethodCallHandler(channel, null));
+    });
+
+    ScheduledNotification reminder(int id) => ScheduledNotification(
+      id: id,
+      title: 'Shopping',
+      body: 'milk',
+      at: DateTime.now().add(const Duration(hours: 1)),
+      repeat: null,
+      payload: 'n1',
+      recurrence: 'none',
+    );
+
+    test('a reminder the plugin still holds is retired from the plugin', () async {
+      when(() => plugin.pendingNotificationRequests()).thenAnswer(
+        (_) async => [
+          const PendingNotificationRequest(7, 'Shopping', 'milk', 'n1'),
+        ],
+      );
+      when(() => plugin.cancel(id: any(named: 'id'))).thenAnswer((_) async {});
+
+      final gateway = LocalNotificationGateway(plugin, armNativeReminders: true);
+      await gateway.schedule(reminder(7));
+
+      expect(calls, contains('armReminder'));
+      verify(() => plugin.cancel(id: 7)).called(1);
+    });
+
+    test('a card the shade is showing is never cancelled', () async {
+      // The plugin holds nothing for this id: the card on screen was posted
+      // natively, and the plugin's cancel would remove it from the shade.
+      when(() => plugin.pendingNotificationRequests()).thenAnswer((_) async => []);
+      when(() => plugin.cancel(id: any(named: 'id'))).thenAnswer((_) async {});
+
+      final gateway = LocalNotificationGateway(plugin, armNativeReminders: true);
+      await gateway.schedule(reminder(9));
+
+      expect(calls, contains('armReminder'));
+      verifyNever(() => plugin.cancel(id: any(named: 'id')));
+      verify(() => plugin.pendingNotificationRequests()).called(1);
     });
   });
 }
