@@ -105,9 +105,14 @@ abstract class NotificationGateway {
 }
 
 class LocalNotificationGateway implements NotificationGateway {
-  LocalNotificationGateway(this._plugin);
+  LocalNotificationGateway(this._plugin, {bool? armNativeReminders})
+    : _armNativeReminders = armNativeReminders;
 
   final FlutterLocalNotificationsPlugin _plugin;
+
+  /// Overrides the platform check for the native stack, so a host test can
+  /// exercise the native path. Null follows the platform.
+  final bool? _armNativeReminders;
 
   /// Drives the native exact-alarm reminder stack (Android). The silent tier
   /// and any non-Android platform stay on the plugin.
@@ -230,8 +235,14 @@ class LocalNotificationGateway implements NotificationGateway {
     if (notification.tier == NotificationTier.important &&
         await _armNativeReminder(notification)) {
       // A previous build may have scheduled this reminder on the plugin; retire
-      // that copy so the native and plugin alarms do not both fire.
-      await _plugin.cancel(id: notification.id);
+      // that copy so the native and plugin alarms do not both fire. Only a
+      // pending copy is retired: the plugin's cancel removes a posted card from
+      // the shade as well, and this id rings again for the next occurrence, so
+      // cancelling unconditionally dropped the card the person was still
+      // reading.
+      if (await _pluginHoldsPending(notification.id)) {
+        await _plugin.cancel(id: notification.id);
+      }
       return;
     }
     final at = tz.TZDateTime.from(notification.at, tz.local);
@@ -264,7 +275,7 @@ class LocalNotificationGateway implements NotificationGateway {
 
   /// Arms the native exact alarm; false when unavailable (iOS, no channel).
   Future<bool> _armNativeReminder(ScheduledNotification notification) async {
-    if (!Platform.isAndroid) return false;
+    if (!(_armNativeReminders ?? Platform.isAndroid)) return false;
     try {
       await _reminderChannel.invokeMethod('armReminder', <String, Object?>{
         'id': notification.id,
@@ -277,6 +288,19 @@ class LocalNotificationGateway implements NotificationGateway {
         'tag': notification.tag ?? '',
       });
       return true;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  /// True when the plugin still holds a scheduled copy of this id. A card
+  /// already posted by the native side is not in this list.
+  Future<bool> _pluginHoldsPending(int id) async {
+    try {
+      final pending = await _plugin.pendingNotificationRequests();
+      return pending.any((request) => request.id == id);
     } on PlatformException {
       return false;
     } on MissingPluginException {
