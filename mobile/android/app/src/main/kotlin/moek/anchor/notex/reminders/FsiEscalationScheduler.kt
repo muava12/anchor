@@ -17,7 +17,7 @@ import org.json.JSONObject
  * unacknowledged, [FsiEscalationReceiver] re-shows the reminder sheet
  * over the app in use.
  *
- * [scheduleIfUnlocked] is called from [ReminderFireReceiver] right after
+ * [schedule] is called from [ReminderFireReceiver] right after
  * the notification is posted. Task 4's cancel hooks call [cancel] /
  * [cancelAllActive] whenever the user settles the banner.
  */
@@ -40,11 +40,15 @@ object FsiEscalationScheduler {
     )
 
     /**
-     * Arms a one-shot escalation alarm for this occurrence, but only
-     * while the screen is on and unlocked — otherwise the full-screen
-     * intent already shows the sheet and escalation would double it.
+     * Arms a one-shot escalation alarm for this occurrence. Arming is skipped
+     * when the full-screen intent is already the one that shows the sheet:
+     * that is the case with the screen on and unlocked only when the intent
+     * can actually fire. A dark or locked screen usually gets the sheet from
+     * the intent itself, but Android 14 and later keep that behind a special
+     * grant, so without the grant the escalation is the only way the sheet
+     * ever appears.
      */
-    fun scheduleIfUnlocked(
+    fun schedule(
         context: Context,
         id: Int,
         noteId: String,
@@ -56,10 +60,20 @@ object FsiEscalationScheduler {
         tag: String = "",
     ) {
         val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-        if (!pm.isInteractive) return
         val km = context.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
-        if (km.isKeyguardLocked()) return
+        val awake = pm.isInteractive && !km.isKeyguardLocked()
+        if (!awake && canUseFullScreenIntent(context)) return
         arm(context, id, noteId, title, body, recurrence, postedWhen, atMillis, tag)
+    }
+
+    /**
+     * False once Android 14 (API 34) denies the full-screen intent grant, which
+     * it does by default; the notification then falls back to a banner.
+     */
+    private fun canUseFullScreenIntent(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return true
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return true
+        return nm.canUseFullScreenIntent()
     }
 
     private fun arm(

@@ -65,6 +65,15 @@ object ReminderNotificationBuilder {
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            // An alarm category lifts the card in the system's own ranking and
+            // is what several OEM builds read before they let a full-screen
+            // intent through. Priority high is the pre-Android-8 half of the
+            // same promise, where the channel does not carry it.
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            // The note's own text may show on the lock screen; the sheet hides
+            // the rest of the app, and the reminder is the point of the card.
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
             .setAutoCancel(false)
             .setShowWhen(true)

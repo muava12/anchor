@@ -27,7 +27,7 @@ class ReminderFireReceiver : BroadcastReceiver() {
         val postedWhen = ReminderNotificationBuilder.show(
             context, id, noteId, title, body, snoozeNoteId, recurrence, atMillis, tag,
         )
-        FsiEscalationScheduler.scheduleIfUnlocked(
+        FsiEscalationScheduler.schedule(
             context, id, noteId, title, body, recurrence, postedWhen, atMillis, tag,
         )
     }
