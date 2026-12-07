@@ -4,6 +4,13 @@
 # installable arm64 test build of the current branch without tagging a
 # release. It reuses the release keystore secret, so the APK installs over the
 # existing app (no uninstall). The split-abi APKs are uploaded as an artifact.
+#
+# `version` sets the version the APK reports, and with it the Android
+# versionCode by the rule in release.yml. Leave it empty and the build takes the
+# pubspec version, whose build number is often far below the install already on
+# the phone, so Android refuses the APK as a downgrade. Pass the release this
+# APK stands in for instead: `0.36.0` gives versionCode 3600, which installs
+# over v0.35.1-rc1 (3501) and still yields to the next release.
 name: Build test APK
 
 on:
@@ -13,6 +20,10 @@ on:
         description: "Branch or tag to build"
         required: false
         default: "main"
+      version:
+        description: "Version the APK reports, e.g. 0.36.0 (empty: pubspec)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -45,6 +56,27 @@ jobs:
 
       - name: Get dependencies
         run: flutter pub get
+
+      # Raises the Android versionCode above the install already on the phone.
+      # The rule matches release.yml: major * 10000 + minor * 100 + patch.
+      - name: Set the app version
+        run: |
+          set -euo pipefail
+          VERSION="${{ inputs.version }}"
+          if [ -z "$VERSION" ]; then
+            VERSION="$(sed -n 's/^version: *//p' pubspec.yaml)"
+            echo "No version given, so the pubspec version $VERSION is used. Android may refuse it as a downgrade."
+          fi
+          CORE="${VERSION%%-*}"
+          CORE="${CORE%%+*}"
+          MAJOR="$(echo "$CORE" | cut -d. -f1)"
+          MINOR="$(echo "$CORE" | cut -d. -f2)"
+          PATCH="$(echo "$CORE" | cut -d. -f3)"
+          MINOR="${MINOR:-0}"
+          PATCH="${PATCH:-0}"
+          CODE=$(( 10#$MAJOR * 10000 + 10#$MINOR * 100 + 10#$PATCH ))
+          sed -i "s/^version:.*/version: ${CORE}+${CODE}/" pubspec.yaml
+          grep '^version:' pubspec.yaml
 
       - name: Decode and save keystore
         env:
