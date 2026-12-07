@@ -23,6 +23,14 @@ import moek.anchor.notex.R
 object ReminderNotificationBuilder {
     private const val CHANNEL_ID = "reminders"
 
+    /**
+     * Group key for one occurrence's card: its own key, so the shade keeps
+     * every reminder as a separate card. A card posted with no group key
+     * joins the system's automatic bundle for the app ("Notesx" with a
+     * count), which hides the reminders behind one row.
+     */
+    fun groupKey(id: Int) = "anchor.notex.note:$id"
+
     fun show(
         context: Context,
         id: Int,
@@ -78,6 +86,7 @@ object ReminderNotificationBuilder {
             .setAutoCancel(false)
             .setShowWhen(true)
             .setWhen(whenMs)
+            .setGroup(groupKey(id))
             .setContentIntent(content)
             .addAction(
                 doneAction(context, id * 3 + 1, noteId, id)

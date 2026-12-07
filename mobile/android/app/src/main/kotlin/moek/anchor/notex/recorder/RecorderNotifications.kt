@@ -83,6 +83,9 @@ object RecorderNotifications {
             .setShowWhen(true)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setPriority(NotificationCompat.PRIORITY_LOW)
+            // Its own group: the recorder card must not join the reminder cards
+            // in one bundled row.
+            .setGroup("anchor.notex.recorder")
             .addAction(
                 if (state.paused) R.drawable.ic_rec_play else R.drawable.ic_rec_pause,
                 if (state.paused) resume else pause,
