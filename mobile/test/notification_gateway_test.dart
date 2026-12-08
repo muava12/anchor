@@ -13,6 +13,51 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final english = lookupAppLocalizations(const Locale('en'));
 
+  group('notification grouping', () {
+    // Android bundles the cards of one app into a single "Notesx" row when
+    // they share no group key. A key per card keeps them apart.
+    test('each card gets its own group key', () {
+      final first = LocalNotificationGateway.detailsForTier(
+        NotificationTier.important,
+        english,
+        groupId: 7,
+      );
+      final second = LocalNotificationGateway.detailsForTier(
+        NotificationTier.important,
+        english,
+        groupId: 8,
+      );
+
+      expect(first.groupKey, isNotNull);
+      expect(first.groupKey, isNot(second.groupKey));
+    });
+
+    test('a re-post of the same card keeps its group key', () {
+      final posted = LocalNotificationGateway.detailsForTier(
+        NotificationTier.important,
+        english,
+        groupId: 7,
+      );
+      final reposted = LocalNotificationGateway.detailsForTier(
+        NotificationTier.important,
+        english,
+        groupId: 7,
+      );
+
+      expect(reposted.groupKey, posted.groupKey);
+    });
+
+    test('the silent tier is ungrouped too', () {
+      final details = LocalNotificationGateway.detailsForTier(
+        NotificationTier.silent,
+        english,
+        groupId: 3,
+      );
+
+      expect(details.groupKey, isNotNull);
+    });
+  });
+
   group('reminder channel tiers', () {
     test('the important tier maps to the reminders channel at MAX', () {
       final details = LocalNotificationGateway.detailsForTier(
@@ -85,14 +130,17 @@ void main() {
       expect(notification.tier, NotificationTier.silent);
     });
 
-    test('the important tier is individual: no group key', () {
+    test('the important tier is individual: never a group summary', () {
       final details = LocalNotificationGateway.detailsForTier(
         NotificationTier.important,
         english,
         bigText: 'Two litres of oat milk, and a bagel while you are there.',
+        groupId: 9,
       );
 
-      expect(details.groupKey, isNull);
+      // The card carries its own key so it stands alone, and it is never the
+      // summary that would collect the others behind it.
+      expect(details.groupKey, 'anchor.notex.note:9');
       expect(details.setAsGroupSummary, isFalse);
     });
 

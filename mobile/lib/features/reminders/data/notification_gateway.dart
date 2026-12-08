@@ -138,12 +138,15 @@ class LocalNotificationGateway implements NotificationGateway {
   /// shows the full body; a reminder is the note's whole content, one card
   /// per reminder, never grouped. [ongoing] keeps a reminder in the shade
   /// until it is handled; quiet notifications (silent tier) stay dismissible.
-  /// [actions] are the buttons under the card, reminders only.
+  /// [actions] are the buttons under the card, reminders only. [groupId] is
+  /// the notification id; each card gets its own group key so the shade shows
+  /// one card per reminder instead of one "Notesx" bundle.
   static AndroidNotificationDetails detailsForTier(
     NotificationTier tier,
     AppLocalizations l10n, {
     String? bigText,
     List<AndroidNotificationAction>? actions,
+    int? groupId,
   }) {
     final important = tier == NotificationTier.important;
     return AndroidNotificationDetails(
@@ -165,6 +168,8 @@ class LocalNotificationGateway implements NotificationGateway {
       actions: actions,
       // Swiping a reminder away quiets that occurrence only.
       dismissIsolate: important ? NotificationDismissedIsolate.main : null,
+      // One group key per card, so Android has nothing to bundle.
+      groupKey: groupId == null ? null : 'anchor.notex.note:$groupId',
       // Android 14+: without this, the HUN auto-dismisses after ~5s.
       // With it: 60s (permission denied) or persistent (permission granted).
       fullScreenIntent: important,
@@ -261,6 +266,7 @@ class LocalNotificationGateway implements NotificationGateway {
           notification.tier,
           l10n,
           bigText: notification.body,
+          groupId: notification.id,
           actions: notification.tier == NotificationTier.important
               ? reminderActions(l10n)
               : null,
