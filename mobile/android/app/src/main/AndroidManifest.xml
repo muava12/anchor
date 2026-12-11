@@ -151,11 +151,18 @@
             android:launchMode="singleInstance" />
 
         <!-- Standalone snooze sheet: re-schedules a fired reminder without
-             launching the app (re-arms natively, stashes for the app). -->
+             launching the app (re-arms natively, stashes for the app).
+
+             taskAffinity empty: `singleTask` puts the activity in the task of
+             the same affinity, which is the note list's task. Opening the
+             sheet from a reminder then brought MainActivity forward with it, so
+             the app lock asked for the device as soon as the sheet closed.
+             Its own task leaves the person where the sheet found them. -->
         <activity
             android:name="moek.anchor.notex.reminders.SnoozeReminderActivity"
             android:exported="false"
             android:excludeFromRecents="true"
+            android:taskAffinity=""
             android:launchMode="singleTask"
             android:theme="@style/Theme.FsiActivity" />
 
