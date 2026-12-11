@@ -226,6 +226,41 @@ void main() {
     expect(auth.calls, 2);
   });
 
+  testWidgets('a long stay outside the app asks, through the real return '
+      'sequence', (tester) async {
+    final auth = await _pump(
+      tester,
+      isLocked: true,
+      authenticator: _FakeAuthenticator(holds: true),
+    );
+    auth.answer(DeviceAuthOutcome.unlocked);
+    await tester.pumpAndSettle();
+    expect(auth.calls, 1);
+
+    // The person leaves and comes back ten minutes later, with the grace set
+    // to one minute. Android reports the way back as paused -> hidden ->
+    // inactive -> resumed, and Flutter synthesizes the hidden step itself.
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(AppLockGate)),
+    );
+    container.read(appLockGraceMinutesProvider.notifier).set(1);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    container
+        .read(appLockControllerProvider.notifier)
+        .debugMarkUsed(DateTime.now().subtract(const Duration(minutes: 10)));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byType(AppLockScreen),
+      findsOneWidget,
+      reason: 'ten minutes away is outside a one minute grace',
+    );
+    expect(auth.calls, 2);
+  });
+
   testWidgets('a return inside the grace of the last use does not ask', (
     tester,
   ) async {
