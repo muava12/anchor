@@ -65,20 +65,30 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Cover the notes the moment the app leaves the screen, so the switch to
-    // another app does not show them.
-    // Covering on the way out means the switch to another app, and the
-    // thumbnail the system keeps, show the cover and not the note. The gate
-    // asks the device on the way back, after the grace check. Leaving the
-    // screen is also a use of the app, so the grace window starts here.
-    if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.hidden) {
-      final controller = ref.read(appLockControllerProvider.notifier);
-      unawaited(controller.markUsed(DateTime.now()));
-      controller.lock();
-      return;
-    }
-    if (state == AppLifecycleState.resumed) {
-      _handleForeground();
+    // another app does not show them, and the thumbnail the system keeps shows
+    // the cover instead of the note. The gate asks on the way back, after the
+    // grace check.
+    //
+    // Only `paused` means the app left the screen. Flutter synthesizes
+    // `hidden` on both ways of the trip (out: paused, in: inactive), so a
+    // `hidden` handler that counted a use restarted the grace window on the
+    // way back in: a return after any length of time then looked like a return
+    // inside the grace, and the cover came off without an ask.
+    switch (state) {
+      case AppLifecycleState.paused:
+        // Leaving the screen is also a use of the app, so the grace window
+        // starts here.
+        final controller = ref.read(appLockControllerProvider.notifier);
+        unawaited(controller.markUsed(DateTime.now()));
+        controller.lock();
+      case AppLifecycleState.hidden:
+        // Covers the notes on the way out, and touches nothing else.
+        ref.read(appLockControllerProvider.notifier).lock();
+      case AppLifecycleState.resumed:
+        _handleForeground();
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.detached:
+        break;
     }
   }
 
