@@ -77,13 +77,13 @@
             android:textColor="@color/fsi_muted"
             android:textSize="13.5sp" />
 
-        <!-- Actions. The 4dp top margin plus the row gap gives the same 16dp
-             that separates the text above, so the first row does not stand
-             apart from the rest. -->
+        <!-- Actions. The rows sit on their own 48dp rhythm with no gap, so the
+             group keeps the 16dp the text above it has: the top margin brings
+             the old 4dp plus the 12dp gap the rows no longer carry. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="16dp"
             android:orientation="vertical">
 
             <LinearLayout
