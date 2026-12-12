@@ -2,8 +2,11 @@
 <!-- Sizes shared by the native reminder sheets. One value each, so a row
      cannot drift from its neighbours. -->
 <resources>
-    <!-- Full-screen reminder sheet action rows. -->
+    <!-- Full-screen reminder sheet action rows. The gap is 0 so the rows sit
+         on the rhythm Taskito uses: one row per 48dp, its glyph row 47dp from
+         the one above (measured 94.5px at 2x on the reference screenshot).
+         With a 12dp gap the sheet ran 60dp per row and read as airy. -->
     <dimen name="fsi_action_row_height">48dp</dimen>
-    <dimen name="fsi_action_row_gap">12dp</dimen>
+    <dimen name="fsi_action_row_gap">0dp</dimen>
     <dimen name="fsi_action_icon_size">20dp</dimen>
 </resources>
