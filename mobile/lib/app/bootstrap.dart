@@ -133,6 +133,7 @@ Future<AppBootstrap> initializeApp({
     displayDensity: displayDensity,
     appLockEnabled: await preferences.getAppLockEnabled(),
     lockGraceMinutes: await preferences.getLockGraceMinutes(),
+    unlockMethod: await preferences.getUnlockMethod(),
     lastUsedAt: await preferences.getLastUsedAt(),
     motionSpeed: motionSpeed,
     editorPreferences: editorPreferences,

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +11,7 @@ import '../../../core/logging/app_logger.dart';
 import '../../../core/logging/log_tags.dart';
 import '../../../core/storage/preferences_repository.dart';
 import '../../../l10n/l10n.dart';
+import '../domain/app_unlock_method.dart';
 import 'app_pin_controller.dart';
 
 part 'app_lock_controller.g.dart';
@@ -131,6 +133,60 @@ class AppLockGraceMinutes extends Notifier<int> {
 
 final appLockGraceMinutesProvider = NotifierProvider<AppLockGraceMinutes, int>(
   AppLockGraceMinutes.new,
+);
+
+/// How the app lock asks the person in. The person's choice, kept on device.
+///
+/// Turning the lock on always needs a PIN, so the PIN pad is a way in whatever
+/// this says; this only decides whether the device's own prompt comes first.
+class AppUnlockMethodSetting extends Notifier<AppUnlockMethod> {
+  @override
+  AppUnlockMethod build() => ref.watch(appBootstrapProvider).unlockMethod;
+
+  Future<void> set(AppUnlockMethod method) async {
+    state = method;
+    await ref.read(preferencesRepositoryProvider).setUnlockMethod(method);
+  }
+}
+
+final appUnlockMethodSettingProvider =
+    NotifierProvider<AppUnlockMethodSetting, AppUnlockMethod>(
+      AppUnlockMethodSetting.new,
+    );
+
+/// Whether this device can show its own prompt right now: the sensor, an
+/// enrolled fingerprint, and no lockout.
+///
+/// It answers [true] until the probe returns, so the fingerprint choice is
+/// never hidden from a person whose device has one. A false answer sends the
+/// cover to the PIN pad instead of asking a device that cannot answer.
+class BiometricsAvailable extends Notifier<bool> {
+  var _disposed = false;
+
+  @override
+  bool build() {
+    ref.onDispose(() => _disposed = true);
+    unawaited(_probe());
+    return true;
+  }
+
+  Future<void> _probe() async {
+    bool available;
+    try {
+      available = await ref.read(localAuthenticationProvider).canCheckBiometrics;
+    } catch (error) {
+      AppLogger.instance.warn(
+        LogTags.auth,
+        'Could not ask about the device prompt: $error',
+      );
+      available = false;
+    }
+    if (!_disposed) state = available;
+  }
+}
+
+final biometricsAvailableProvider = NotifierProvider<BiometricsAvailable, bool>(
+  BiometricsAvailable.new,
 );
 
 /// Whether the notes are covered right now.

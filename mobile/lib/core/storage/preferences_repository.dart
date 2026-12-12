@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../features/reminders/domain/snoozed_occurrences.dart';
 import '../../features/settings/domain/app_pin.dart';
 import '../../features/settings/domain/app_pin_attempts.dart';
+import '../../features/settings/domain/app_unlock_method.dart';
 import '../network/custom_headers.dart';
 import '../theme/note_typography.dart';
 import 'secure_storage_provider.dart';
@@ -264,6 +265,18 @@ class PreferencesRepository {
     await _storage.write(
       key: StorageKeys.lockGraceMinutes,
       value: minutes.toString(),
+    );
+  }
+
+  Future<AppUnlockMethod> getUnlockMethod() async {
+    final value = await _storage.read(key: StorageKeys.unlockMethod);
+    return AppUnlockMethod.fromStorage(value);
+  }
+
+  Future<void> setUnlockMethod(AppUnlockMethod method) async {
+    await _storage.write(
+      key: StorageKeys.unlockMethod,
+      value: method.storageValue,
     );
   }
 

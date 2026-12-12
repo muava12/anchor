@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/motion/motion_speed.dart';
 import '../core/theme/display_density.dart';
+import '../features/settings/domain/app_unlock_method.dart';
 import '../features/settings/domain/editor_preferences.dart';
 import 'router/app_routes.dart';
 
@@ -14,6 +15,7 @@ class AppBootstrap {
     this.displayDensity = DisplayDensity.standard,
     this.appLockEnabled = false,
     this.lockGraceMinutes = 5,
+    this.unlockMethod = AppUnlockMethod.biometric,
     this.lastUsedAt,
     this.motionSpeed = MotionSpeed.slow,
     this.editorPreferences = const EditorPreferences(),
@@ -27,6 +29,7 @@ class AppBootstrap {
   final DisplayDensity displayDensity;
   final bool appLockEnabled;
   final int lockGraceMinutes;
+  final AppUnlockMethod unlockMethod;
   final DateTime? lastUsedAt;
   final MotionSpeed motionSpeed;
   final EditorPreferences editorPreferences;
