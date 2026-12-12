@@ -197,6 +197,38 @@ void main() {
     expect(find.text('Enter your PIN'), findsOneWidget);
   });
 
+  testWidgets('the pad is the person\'s choice, so a return keeps it up', (
+    tester,
+  ) async {
+    // The device prompt answers "Use PIN", which opens the pad.
+    final auth = await _pump(
+      tester,
+      isLocked: true,
+      authenticator: _FakeAuthenticator(outcome: DeviceAuthOutcome.dismissed),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(AppPinScreen), findsOneWidget);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(AppLockGate)),
+    );
+
+    // They leave for longer than the grace and come back.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    container
+        .read(appLockControllerProvider.notifier)
+        .debugMarkUsed(DateTime.now().subtract(const Duration(minutes: 10)));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppPinScreen), findsOneWidget);
+    expect(
+      auth.calls,
+      1,
+      reason: 'the system prompt must not come back over the pad',
+    );
+  });
+
   testWidgets('covers the notes again when the app goes to the background', (
     tester,
   ) async {

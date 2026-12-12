@@ -95,6 +95,10 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   void _handleForeground() {
     if (!ref.read(appLockEnabledProvider)) return;
     if (!ref.read(appLockControllerProvider)) return;
+    // The person chose the pad, so it stays up: asking the device on every
+    // return put the system prompt back over their choice, and they had to
+    // dismiss it again each time.
+    if (_step == _LockStep.pin) return;
     final controller = ref.read(appLockControllerProvider.notifier);
     if (controller.isWithinGrace(DateTime.now())) {
       controller.uncover();
