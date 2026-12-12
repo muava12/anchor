@@ -647,6 +647,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'Ask for your fingerprint or face, or your PIN, each time Notesx opens.';
 
   @override
+  @override
+  String get settingsUnlockWith => 'Unlock with';
+
+  @override
+  String get settingsUnlockFingerprint => 'Fingerprint';
+
+  @override
+  String get settingsUnlockPin => 'PIN';
+
+  @override
+  String get settingsUnlockNoFingerprint =>
+      'This device cannot ask for a fingerprint here, so the PIN is used.';
+
+  @override
+  String get settingsUnlockWithHelp =>
+      'The PIN always works, so the lock never traps you.';
+
+  @override
   String get settingsLockGrace => 'Re-lock after';
 
   @override

@@ -1202,6 +1202,36 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Re-lock after'**
+  /// Row in Security that picks how the app lock asks the person in.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with'**
+  String get settingsUnlockWith;
+
+  /// Unlock method: the device prompt first, with the app PIN as fallback
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint'**
+  String get settingsUnlockFingerprint;
+
+  /// Unlock method: the app PIN pad only
+  ///
+  /// In en, this message translates to:
+  /// **'PIN'**
+  String get settingsUnlockPin;
+
+  /// Helper under the unlock method when the device has no working fingerprint
+  ///
+  /// In en, this message translates to:
+  /// **'This device cannot ask for a fingerprint here, so the PIN is used.'**
+  String get settingsUnlockNoFingerprint;
+
+  /// Helper under the unlock method row, saying the PIN is always a way in
+  ///
+  /// In en, this message translates to:
+  /// **'The PIN always works, so the lock never traps you.'**
+  String get settingsUnlockWithHelp;
+
   String get settingsLockGrace;
 
   /// Under the re-lock row: what the setting changes.

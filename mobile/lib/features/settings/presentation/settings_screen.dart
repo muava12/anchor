@@ -40,6 +40,7 @@ import '../../notes/presentation/notes_controller.dart';
 import '../../server/data/server_info_provider.dart';
 import '../../sync/data/sync_compatibility.dart';
 import '../../sync/presentation/compatibility_messages.dart';
+import '../domain/app_unlock_method.dart';
 import 'app_lock_controller.dart';
 import 'app_pin_controller.dart';
 import 'app_pin_sheets.dart';
@@ -442,6 +443,10 @@ class _SecuritySection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isEnabled = ref.watch(appLockEnabledProvider);
     final graceMinutes = ref.watch(appLockGraceMinutesProvider);
+    final unlockMethod = ref.watch(appUnlockMethodSettingProvider);
+    // True until the probe answers, so the fingerprint choice is never hidden
+    // by a probe that has not returned yet.
+    final biometrics = ref.watch(biometricsAvailableProvider);
     final l10n = context.l10n;
     return Section(
       label: l10n.settingsSecurity,
@@ -454,6 +459,32 @@ class _SecuritySection extends ConsumerWidget {
             value: isEnabled,
             onChanged: (value) => _setAppLock(context, ref, value),
           ),
+          if (isEnabled)
+            StackedListTile(
+              label: l10n.settingsUnlockWith,
+              subtitle: !biometrics
+                  ? l10n.settingsUnlockNoFingerprint
+                  : l10n.settingsUnlockWithHelp,
+              child: SegmentedControl<AppUnlockMethod>(
+                semanticLabel: l10n.settingsUnlockWith,
+                value: unlockMethod,
+                segments: [
+                  Segment(
+                    value: AppUnlockMethod.biometric,
+                    label: l10n.settingsUnlockFingerprint,
+                  ),
+                  Segment(
+                    value: AppUnlockMethod.pin,
+                    label: l10n.settingsUnlockPin,
+                  ),
+                ],
+                onChanged: (method) {
+                  ref
+                      .read(appUnlockMethodSettingProvider.notifier)
+                      .set(method);
+                },
+              ),
+            ),
           StackedListTile(
             label: l10n.settingsLockGrace,
             subtitle: l10n.settingsLockGraceHelp,
