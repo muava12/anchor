@@ -10,6 +10,7 @@ import '../../../core/widgets/anchor_dialog.dart';
 import '../../../core/widgets/anchor_logo.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../l10n/l10n.dart';
+import '../domain/app_unlock_method.dart';
 import 'app_lock_controller.dart';
 import 'app_pin_controller.dart';
 import 'app_pin_screen.dart';
@@ -41,15 +42,28 @@ class AppLockGate extends ConsumerStatefulWidget {
 class _AppLockGateState extends ConsumerState<AppLockGate>
     with WidgetsBindingObserver {
   /// The cover's only state: one value says which way it asks, so the device
-  /// prompt and the PIN pad can never both be up.
+  /// prompt and the PIN pad can never both be up. It starts on the way the
+  /// person chose, so the first frame already shows the pad they asked for.
   _LockStep _step = _LockStep.device;
 
   /// The message under the cover or the pad, set by the last device answer.
   AppLockProblem? _problem;
 
+  /// The way the cover asks: the device first only when the person chose it
+  /// and the device can actually answer.
+  _LockStep _initialStep() {
+    if (ref.read(appUnlockMethodSettingProvider) == AppUnlockMethod.pin) {
+      return _LockStep.pin;
+    }
+    return ref.read(biometricsAvailableProvider)
+        ? _LockStep.device
+        : _LockStep.pin;
+  }
+
   @override
   void initState() {
     super.initState();
+    _step = _initialStep();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _handleForeground();
@@ -95,13 +109,19 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   void _handleForeground() {
     if (!ref.read(appLockEnabledProvider)) return;
     if (!ref.read(appLockControllerProvider)) return;
+    final controller = ref.read(appLockControllerProvider.notifier);
+    if (controller.isWithinGrace(DateTime.now())) {
+      controller.uncover();
+      return;
+    }
     // The person chose the pad, so it stays up: asking the device on every
     // return put the system prompt back over their choice, and they had to
     // dismiss it again each time.
     if (_step == _LockStep.pin) return;
-    final controller = ref.read(appLockControllerProvider.notifier);
-    if (controller.isWithinGrace(DateTime.now())) {
-      controller.uncover();
+    // PIN only, or a device that cannot prompt: the pad is the whole way in.
+    if (ref.read(appUnlockMethodSettingProvider) == AppUnlockMethod.pin ||
+        !ref.read(biometricsAvailableProvider)) {
+      setState(() => _step = _LockStep.pin);
       return;
     }
     _askDevice();

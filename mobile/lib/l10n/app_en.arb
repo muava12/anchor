@@ -4297,5 +4297,25 @@
   "commonReplace": "Replace",
   "@commonReplace": {
     "description": "Confirm button for a destructive restore"
+  },
+  "settingsUnlockWith": "Unlock with",
+  "@settingsUnlockWith": {
+    "description": "Settings row that picks how the app lock asks the person in"
+  },
+  "settingsUnlockFingerprint": "Fingerprint",
+  "@settingsUnlockFingerprint": {
+    "description": "Unlock method: the device prompt first, with the app PIN as fallback"
+  },
+  "settingsUnlockPin": "PIN",
+  "@settingsUnlockPin": {
+    "description": "Unlock method: the app PIN pad only"
+  },
+  "settingsUnlockNoFingerprint": "This device cannot ask for a fingerprint here, so the PIN is used.",
+  "@settingsUnlockNoFingerprint": {
+    "description": "Helper under the unlock method when the device has no working fingerprint"
+  },
+  "settingsUnlockWithHelp": "The PIN always works, so the lock never traps you.",
+  "@settingsUnlockWithHelp": {
+    "description": "Helper under the unlock method row, saying the PIN is always a way in"
   }
 }

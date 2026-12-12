@@ -1,6 +1,7 @@
 import 'package:anchor/core/storage/preferences_repository.dart';
 import 'package:anchor/features/settings/domain/app_pin.dart';
 import 'package:anchor/features/settings/domain/app_pin_attempts.dart';
+import 'package:anchor/features/settings/domain/app_unlock_method.dart';
 import 'package:mocktail/mocktail.dart';
 
 /// Stands in for a real [AppPinAttempts] in mocktail's argument matchers.
@@ -17,6 +18,7 @@ class FakePinPreferences extends Mock implements PreferencesRepository {
   }) {
     registerFallbackValue(_FallbackAttempts());
     registerFallbackValue(DateTime(2000));
+    registerFallbackValue(AppUnlockMethod.biometric);
     when(() => getAppPinRecord()).thenAnswer((_) async => record);
     when(() => setAppPinRecord(captureAny())).thenAnswer((invocation) async {
       record = invocation.positionalArguments.first as AppPinRecord?;
@@ -27,6 +29,10 @@ class FakePinPreferences extends Mock implements PreferencesRepository {
     });
     when(() => setAppLockEnabled(any())).thenAnswer((_) async {});
     when(() => setLastUsedAt(captureAny())).thenAnswer((_) async {});
+    when(() => getUnlockMethod()).thenAnswer((_) async => unlockMethod);
+    when(() => setUnlockMethod(captureAny())).thenAnswer((invocation) async {
+      unlockMethod = invocation.positionalArguments.first as AppUnlockMethod;
+    });
     when(() => setLockGraceMinutes(any())).thenAnswer((_) async {});
     when(() => setMotionSpeedName(any())).thenAnswer((_) async {});
     when(() => setThemeMode(any())).thenAnswer((_) async {});
@@ -44,6 +50,9 @@ class FakePinPreferences extends Mock implements PreferencesRepository {
 
   /// Null until a PIN is made.
   AppPinRecord? record;
+
+  /// How the lock asks the person in, as the last write left it.
+  AppUnlockMethod unlockMethod = AppUnlockMethod.biometric;
 
   AppPinAttempts attempts;
 }

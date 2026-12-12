@@ -4,6 +4,7 @@ import 'package:anchor/app/app_bootstrap.dart';
 import 'package:anchor/core/storage/preferences_repository.dart';
 import 'package:anchor/core/theme/app_theme.dart';
 import 'package:anchor/core/widgets/app_buttons.dart';
+import 'package:anchor/features/settings/domain/app_unlock_method.dart';
 import 'package:anchor/features/settings/presentation/app_lock_controller.dart';
 import 'package:anchor/features/settings/presentation/app_lock_gate.dart';
 import 'package:anchor/features/settings/presentation/app_pin_screen.dart';
@@ -46,13 +47,25 @@ class _FakeAuthenticator implements DeviceAuthenticator {
   }
 }
 
+/// Stands in for the probe, so a test decides whether the device can prompt.
+class _StubBiometrics extends BiometricsAvailable {
+  _StubBiometrics(this.available);
+
+  final bool available;
+
+  @override
+  bool build() => available;
+}
+
 AppBootstrap _bootstrap({
   required bool isLocked,
   DateTime? lastUsedAt,
   int graceMinutes = 5,
+  AppUnlockMethod unlockMethod = AppUnlockMethod.biometric,
 }) => AppBootstrap(
   appLockEnabled: isLocked,
   lockGraceMinutes: graceMinutes,
+  unlockMethod: unlockMethod,
   lastUsedAt: lastUsedAt,
   userId: 'user-1',
 );
@@ -62,6 +75,8 @@ ProviderContainer _container({
   required DeviceAuthenticator authenticator,
   DateTime? lastUsedAt,
   int graceMinutes = 5,
+  AppUnlockMethod unlockMethod = AppUnlockMethod.biometric,
+  bool biometrics = true,
 }) {
   final preferences = FakePinPreferences();  final container = ProviderContainer(
     overrides: [
@@ -70,7 +85,11 @@ ProviderContainer _container({
           isLocked: isLocked,
           lastUsedAt: lastUsedAt,
           graceMinutes: graceMinutes,
+          unlockMethod: unlockMethod,
         ),
+      ),
+      biometricsAvailableProvider.overrideWith(
+        () => _StubBiometrics(biometrics),
       ),
       deviceAuthenticatorProvider.overrideWithValue(authenticator),
       preferencesRepositoryProvider.overrideWithValue(preferences),
@@ -86,6 +105,8 @@ Future<_FakeAuthenticator> _pump(
   _FakeAuthenticator? authenticator,
   DateTime? lastUsedAt,
   int graceMinutes = 5,
+  AppUnlockMethod unlockMethod = AppUnlockMethod.biometric,
+  bool biometrics = true,
 }) async {
   final auth = authenticator ?? _FakeAuthenticator();
   final container = _container(
@@ -93,6 +114,8 @@ Future<_FakeAuthenticator> _pump(
     authenticator: auth,
     lastUsedAt: lastUsedAt,
     graceMinutes: graceMinutes,
+    unlockMethod: unlockMethod,
+    biometrics: biometrics,
   );
 
   await tester.pumpWidget(
@@ -166,6 +189,49 @@ void main() {
 
     expect(find.byType(AppLockScreen), findsOneWidget);
     expect(find.text('The device did not unlock. Try again.'), findsOneWidget);
+  });
+
+  test('the chosen way in is kept on the device', () async {
+    final preferences = FakePinPreferences();
+    final container = ProviderContainer(
+      overrides: [
+        appBootstrapProvider.overrideWithValue(_bootstrap(isLocked: true)),
+        preferencesRepositoryProvider.overrideWithValue(preferences),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await container
+        .read(appUnlockMethodSettingProvider.notifier)
+        .set(AppUnlockMethod.pin);
+
+    expect(container.read(appUnlockMethodSettingProvider), AppUnlockMethod.pin);
+    expect(preferences.unlockMethod, AppUnlockMethod.pin);
+  });
+
+  testWidgets('a PIN-only lock never asks the device', (tester) async {
+    final auth = await _pump(
+      tester,
+      isLocked: true,
+      unlockMethod: AppUnlockMethod.pin,
+    );
+
+    expect(find.byType(AppPinScreen), findsOneWidget);
+    expect(auth.calls, 0, reason: 'the device prompt must not open at all');
+  });
+
+  testWidgets('a device that cannot prompt falls back to the pad', (
+    tester,
+  ) async {
+    final auth = await _pump(
+      tester,
+      isLocked: true,
+      unlockMethod: AppUnlockMethod.biometric,
+      biometrics: false,
+    );
+
+    expect(find.byType(AppPinScreen), findsOneWidget);
+    expect(auth.calls, 0, reason: 'no sensor, so no prompt to open');
   });
 
   testWidgets('opens the PIN pad when the person cancels the prompt', (
