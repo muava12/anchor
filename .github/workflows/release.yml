@@ -117,10 +117,26 @@ jobs:
           EOF
 
       - name: Build universal APK
-        run: flutter build apk --release
+        run: |
+          # Maven Central rate-limits runner IPs; a 429 kills the build before
+          # Gradle has cached anything. Retry a few times with backoff.
+          ok=false
+          for attempt in 1 2 3 4 5; do
+            if flutter build apk --release; then ok=true; break; fi
+            echo "::warning::universal APK build failed (attempt $attempt of 5); waiting before the next"
+            sleep $(( attempt * 60 ))
+          done
+          [ "$ok" = "true" ] || exit 1
 
       - name: Build split APKs
-        run: flutter build apk --release --split-per-abi
+        run: |
+          ok=false
+          for attempt in 1 2 3 4 5; do
+            if flutter build apk --release --split-per-abi; then ok=true; break; fi
+            echo "::warning::split APK build failed (attempt $attempt of 5); waiting before the next"
+            sleep $(( attempt * 60 ))
+          done
+          [ "$ok" = "true" ] || exit 1
 
       - name: Rename APKs
         run: |

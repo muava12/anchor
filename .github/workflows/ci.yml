@@ -180,7 +180,16 @@ jobs:
         run: flutter pub get
 
       - name: Build a debug APK
-        run: flutter build apk --debug
+        run: |
+          # Maven Central rate-limits runner IPs; a 429 kills the build before
+          # Gradle has cached anything. Retry a few times with backoff.
+          ok=false
+          for attempt in 1 2 3 4 5; do
+            if flutter build apk --debug; then ok=true; break; fi
+            echo "::warning::debug APK build failed (attempt $attempt of 5); waiting before the next"
+            sleep $(( attempt * 60 ))
+          done
+          [ "$ok" = "true" ] || exit 1
 
   docker:
     permissions:
