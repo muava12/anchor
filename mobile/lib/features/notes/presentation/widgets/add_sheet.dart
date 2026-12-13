@@ -42,15 +42,20 @@ sealed class AddSheetOutcome {
   const AddSheetOutcome();
 }
 
-class AddSheetFile extends AddSheetOutcome {
-  const AddSheetFile(this.file);
+class AddSheetFiles extends AddSheetOutcome {
+  const AddSheetFiles(this.files);
 
-  final AddedFile file;
+  /// Every file the person picked, in the order the picker returned them.
+  /// The gallery can pick several photos at once; the camera returns one.
+  final List<AddedFile> files;
 }
 
 class AddSheetRecord extends AddSheetOutcome {
   const AddSheetRecord();
 }
+
+/// The plugin's picker, behind a provider so a test can stand in for it.
+final imagePickerProvider = Provider<ImagePicker>((ref) => ImagePicker());
 
 Future<AddSheetOutcome?> showAddSheet(BuildContext context) {
   return showAnchorSheet<AddSheetOutcome>(
@@ -118,40 +123,52 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
   }
 
   Future<void> _pickPicture(ImageSource source) async {
-    final image = await ImagePicker().pickImage(source: source);
-    if (image == null || !mounted) return;
-    final photo = await PhotoFiles.uploadable(image.path);
+    final picker = ref.read(imagePickerProvider);
+    // The camera hands back one photo; the gallery can hand back several at
+    // once, which is what "Add photos" is for.
+    final picked = source == ImageSource.camera
+        ? <XFile>[?await picker.pickImage(source: source)]
+        : await picker.pickMultiImage();
+    if (picked.isEmpty || !mounted) return;
+
+    final files = <AddedFile>[];
+    var rejected = 0;
+    for (final image in picked) {
+      final photo = await PhotoFiles.uploadable(image.path);
+      if (!mounted) return;
+      if (photo == null) {
+        rejected++;
+        continue;
+      }
+      // Compress before returning. Fall back to the original on failure.
+      var finalPath = photo.path;
+      var finalMime = photo.mime;
+      try {
+        final result = await ref
+            .read(imageCompressorProvider)
+            .compress(SourceImage(path: photo.path, mime: photo.mime));
+        finalPath = result.path;
+        finalMime = result.mime;
+      } catch (_) {
+        // Keep the original if compression fails.
+      }
+      files.add((
+        path: finalPath,
+        mime: finalMime,
+        name: path.basename(finalPath),
+      ));
+    }
+
     if (!mounted) return;
-    if (photo == null) {
+    if (rejected > 0) {
       AppSnackbar.show(
         context,
         context.l10n.addPhotoUnsupported,
         kind: SnackbarKind.error,
       );
-      return;
     }
-
-    // Compress before returning. Fallback to original on failure.
-    String finalPath = photo.path;
-    String finalMime = photo.mime;
-    try {
-      final result = await ref
-          .read(imageCompressorProvider)
-          .compress(SourceImage(path: photo.path, mime: photo.mime));
-      finalPath = result.path;
-      finalMime = result.mime;
-    } catch (_) {
-      // Keep original if compression fails
-    }
-
-    if (!mounted) return;
-    Navigator.of(context).pop<AddSheetOutcome>(
-      AddSheetFile((
-        path: finalPath,
-        mime: finalMime,
-        name: path.basename(finalPath),
-      )),
-    );
+    if (files.isEmpty) return;
+    Navigator.of(context).pop<AddSheetOutcome>(AddSheetFiles(files));
   }
 
   Future<void> _pickAudio() async {
@@ -170,7 +187,7 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
       return;
     }
     Navigator.of(context).pop<AddSheetOutcome>(
-      AddSheetFile((path: file.path!, mime: mime, name: file.name)),
+      AddSheetFiles([(path: file.path!, mime: mime, name: file.name)]),
     );
   }
 
@@ -292,7 +309,9 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
     _file = null;
     unawaited(_player.stop());
     Navigator.of(context).pop<AddSheetOutcome>(
-      AddSheetFile((path: file, mime: 'audio/mp4', name: path.basename(file))),
+      AddSheetFiles([
+        (path: file, mime: 'audio/mp4', name: path.basename(file)),
+      ]),
     );
   }
 
@@ -373,7 +392,7 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
                       ),
                       second: _Option(
                         icon: LucideIcons.images,
-                        label: l10n.addChoosePhoto,
+                        label: l10n.addAddPhotos,
                         onTap: () => _pickPicture(ImageSource.gallery),
                       ),
                     ),

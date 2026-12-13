@@ -3683,9 +3683,18 @@
   "@addTakePhoto": {
     "description": "Option that opens the camera to take a photo for the note."
   },
-  "addChoosePhoto": "Choose photo",
-  "@addChoosePhoto": {
-    "description": "Option that picks a photo from the phone’s photo library to add to the note."
+  "addAddPhotos": "Add photos",
+  "@addAddPhotos": {
+    "description": "Option that opens the phone’s photo library to pick one or more photos for the note."
+  },
+  "photosAdded": "{count} photos added",
+  "@photosAdded": {
+    "description": "Toast after several photos land on the note at once",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "addRecordAudio": "Record audio",
   "@addRecordAudio": {

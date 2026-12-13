@@ -2726,7 +2726,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addTakePhoto => 'Take photo';
 
   @override
-  String get addChoosePhoto => 'Choose photo';
+  String get addAddPhotos => 'Add photos';
+
+  @override
+  String photosAdded(int count) {
+    return '$count photos added';
+  }
 
   @override
   String get addRecordAudio => 'Record audio';
