@@ -459,32 +459,37 @@ class _SecuritySection extends ConsumerWidget {
             value: isEnabled,
             onChanged: (value) => _setAppLock(context, ref, value),
           ),
-          if (isEnabled)
-            StackedListTile(
-              label: l10n.settingsUnlockWith,
-              subtitle: !biometrics
-                  ? l10n.settingsUnlockNoFingerprint
-                  : l10n.settingsUnlockWithHelp,
-              child: SegmentedControl<AppUnlockMethod>(
-                semanticLabel: l10n.settingsUnlockWith,
-                value: unlockMethod,
-                segments: [
-                  Segment(
-                    value: AppUnlockMethod.biometric,
-                    label: l10n.settingsUnlockFingerprint,
-                  ),
-                  Segment(
-                    value: AppUnlockMethod.pin,
-                    label: l10n.settingsUnlockPin,
-                  ),
-                ],
-                onChanged: (method) {
-                  ref
-                      .read(appUnlockMethodSettingProvider.notifier)
-                      .set(method);
-                },
+          StackedListTile(
+            label: l10n.settingsUnlockWith,
+            subtitle: !biometrics
+                ? l10n.settingsUnlockNoFingerprint
+                : l10n.settingsUnlockWithHelp,
+            child: Opacity(
+              opacity: isEnabled ? 1 : 0.4,
+              child: IgnorePointer(
+                ignoring: !isEnabled,
+                child: SegmentedControl<AppUnlockMethod>(
+                  semanticLabel: l10n.settingsUnlockWith,
+                  value: unlockMethod,
+                  segments: [
+                    Segment(
+                      value: AppUnlockMethod.biometric,
+                      label: l10n.settingsUnlockFingerprint,
+                    ),
+                    Segment(
+                      value: AppUnlockMethod.pin,
+                      label: l10n.settingsUnlockPin,
+                    ),
+                  ],
+                  onChanged: (method) {
+                    ref
+                        .read(appUnlockMethodSettingProvider.notifier)
+                        .set(method);
+                  },
+                ),
               ),
             ),
+          ),
           StackedListTile(
             label: l10n.settingsLockGrace,
             subtitle: l10n.settingsLockGraceHelp,
@@ -525,14 +530,19 @@ class _SecuritySection extends ConsumerWidget {
               ),
             ),
           ),
-          if (isEnabled)
-            GroupedListTile(
-              icon: LucideIcons.hash,
-              label: l10n.appPinChange,
-              subtitle: l10n.appPinChangeHelp,
-              showChevron: true,
-              onTap: () => _changePin(context, ref),
+          Opacity(
+            opacity: isEnabled ? 1 : 0.4,
+            child: IgnorePointer(
+              ignoring: !isEnabled,
+              child: GroupedListTile(
+                icon: LucideIcons.hash,
+                label: l10n.appPinChange,
+                subtitle: l10n.appPinChangeHelp,
+                showChevron: true,
+                onTap: () => _changePin(context, ref),
+              ),
             ),
+          ),
         ],
       ),
     );
