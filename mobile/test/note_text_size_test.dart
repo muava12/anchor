@@ -27,7 +27,11 @@ void main() {
 
   test('the body size is the chosen size times the font scale', () {
     for (final font in NoteFont.values) {
-      final typography = NoteTypography(textSize: 20, lineHeight: 1.7, font: font);
+      final typography = NoteTypography(
+        textSize: 20,
+        lineHeight: 1.7,
+        font: font,
+      );
       expect(typography.bodySize, closeTo(20 * font.editorScale, 0.001));
     }
   });

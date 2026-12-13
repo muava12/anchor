@@ -25,7 +25,8 @@ class ParsedLine {
   int get indent => (newlineAttributes?[Attribute.indent.key] as int?) ?? 0;
 
   /// Stable per-line id used to point [anchorHome] at a parent line.
-  String? get anchorId => newlineAttributes?[checklistLineIdAttribute.key] as String?;
+  String? get anchorId =>
+      newlineAttributes?[checklistLineIdAttribute.key] as String?;
 
   /// Encoded "home": the parent's [anchorId] and the indent this line had
   /// when its block sank into the checked section. Null when the line has

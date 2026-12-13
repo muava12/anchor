@@ -50,7 +50,10 @@ void main() {
             textSize: sp,
             lineHeight: 1.7,
           );
-          expect(typography.body.fontSize, closeTo(sp * font.editorScale, 0.001));
+          expect(
+            typography.body.fontSize,
+            closeTo(sp * font.editorScale, 0.001),
+          );
           expect(typography.title.fontSize, closeTo(27 * scale, 0.001));
           expect(typography.previewTitle.fontSize, closeTo(20 * scale, 0.001));
           expect(
@@ -123,11 +126,7 @@ void main() {
       expect(
         identical(
           AppTheme.light(DisplayDensity.standard, NoteFont.mono),
-          AppTheme.light(
-            DisplayDensity.standard,
-            NoteFont.mono,
-            18.5,
-          ),
+          AppTheme.light(DisplayDensity.standard, NoteFont.mono, 18.5),
         ),
         isFalse,
       );

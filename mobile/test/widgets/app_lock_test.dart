@@ -78,7 +78,8 @@ ProviderContainer _container({
   AppUnlockMethod unlockMethod = AppUnlockMethod.biometric,
   bool biometrics = true,
 }) {
-  final preferences = FakePinPreferences();  final container = ProviderContainer(
+  final preferences = FakePinPreferences();
+  final container = ProviderContainer(
     overrides: [
       appBootstrapProvider.overrideWithValue(
         _bootstrap(

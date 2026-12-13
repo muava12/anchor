@@ -25,11 +25,8 @@ Future<void> showJournalMoodSheet(
   return showAnchorSheet<void>(
     context,
     semanticLabel: context.l10n.journalMoodPickerTitle,
-    builder: (sheet) => _JournalMoodSheet(
-      selected: selected,
-      onPick: onPick,
-      onClear: onClear,
-    ),
+    builder: (sheet) =>
+        _JournalMoodSheet(selected: selected, onPick: onPick, onClear: onClear),
   );
 }
 
@@ -129,8 +126,7 @@ class _JournalMoodSheetState extends State<_JournalMoodSheet> {
                 crossAxisCount: 4,
                 mainAxisExtent: 78,
                 mainAxisSpacing: AnchorTokens.space10, // off-scale: design gap
-                crossAxisSpacing:
-                    AnchorTokens.space10, // off-scale: design gap
+                crossAxisSpacing: AnchorTokens.space10, // off-scale: design gap
               ),
               itemCount: journalMoodPickerOrder.length,
               itemBuilder: (context, index) {
@@ -203,7 +199,10 @@ class _MoodTile extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    MoodFace(mood: mood, size: 36), // off-scale: 36px face per the sheet design
+                    MoodFace(
+                      mood: mood,
+                      size: 36,
+                    ), // off-scale: 36px face per the sheet design
                     const SizedBox(height: 5), // off-scale: design face gap 5
                     Text(
                       label,
@@ -211,7 +210,9 @@ class _MoodTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.caption.copyWith(
                         color: isSelected ? colors.appText : colors.appMuted,
-                        fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                        fontWeight: isSelected
+                            ? FontWeight.w600
+                            : FontWeight.w400,
                       ),
                     ),
                   ],

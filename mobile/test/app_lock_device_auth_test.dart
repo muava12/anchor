@@ -55,15 +55,18 @@ void main() {
     );
   }
 
-  test('asks for biometrics only, so the sheet cannot offer the device PIN', () async {
-    expect(await ask(succeeds: true), DeviceAuthOutcome.unlocked);
+  test(
+    'asks for biometrics only, so the sheet cannot offer the device PIN',
+    () async {
+      expect(await ask(succeeds: true), DeviceAuthOutcome.unlocked);
 
-    expect(
-      asked().biometricOnly,
-      isTrue,
-      reason: 'a device credential fallback shows the system PIN button',
-    );
-  });
+      expect(
+        asked().biometricOnly,
+        isTrue,
+        reason: 'a device credential fallback shows the system PIN button',
+      );
+    },
+  );
 
   test('labels the sheet button that leads to the app PIN', () async {
     await ask(succeeds: true);
@@ -92,9 +95,7 @@ void main() {
     );
     expect(
       await askFailing(
-        const LocalAuthException(
-          code: LocalAuthExceptionCode.noCredentialsSet,
-        ),
+        const LocalAuthException(code: LocalAuthExceptionCode.noCredentialsSet),
       ),
       DeviceAuthOutcome.unavailable,
     );
@@ -108,12 +109,15 @@ void main() {
     );
   });
 
-  test('a prompt the system stops is a failure, not a wish for the PIN', () async {
-    expect(
-      await askFailing(
-        const LocalAuthException(code: LocalAuthExceptionCode.authInProgress),
-      ),
-      DeviceAuthOutcome.failed,
-    );
-  });
+  test(
+    'a prompt the system stops is a failure, not a wish for the PIN',
+    () async {
+      expect(
+        await askFailing(
+          const LocalAuthException(code: LocalAuthExceptionCode.authInProgress),
+        ),
+        DeviceAuthOutcome.failed,
+      );
+    },
+  );
 }

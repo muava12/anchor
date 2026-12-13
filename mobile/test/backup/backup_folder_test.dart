@@ -14,7 +14,10 @@ void main() {
         .setMockMethodCallHandler(channel, (call) async {
           calls.add(call);
           return switch (call.method) {
-            'pickFolder' => {'uri': 'content://tree/backups', 'name': 'Backups'},
+            'pickFolder' => {
+              'uri': 'content://tree/backups',
+              'name': 'Backups',
+            },
             'listFiles' => ['anchor-auto-1.zip', 'anchor-auto-2.zip'],
             _ => null,
           };
@@ -33,9 +36,8 @@ void main() {
   });
 
   test('pick treats an empty name as no name', () async {
-    final messenger = TestDefaultBinaryMessengerBinding
-        .instance
-        .defaultBinaryMessenger;
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(channel, (call) async {
       return switch (call.method) {
         'pickFolder' => {'uri': 'content://tree/backups', 'name': ''},

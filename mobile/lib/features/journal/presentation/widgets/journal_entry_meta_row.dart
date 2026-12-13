@@ -109,7 +109,12 @@ class _DateTimePill extends StatelessWidget {
         ],
       ),
     );
-    return _pill(key: JournalEntryMetaRow.dateKey, label: label, onTap: onTap, child: pill);
+    return _pill(
+      key: JournalEntryMetaRow.dateKey,
+      label: label,
+      onTap: onTap,
+      child: pill,
+    );
   }
 }
 
@@ -163,7 +168,12 @@ class _MoodPill extends StatelessWidget {
     final outlined = picked == null
         ? _DashedOutline(color: colors.accentStrong, child: pill)
         : pill;
-    return _pill(key: JournalEntryMetaRow.moodKey, label: label, onTap: onTap, child: outlined);
+    return _pill(
+      key: JournalEntryMetaRow.moodKey,
+      label: label,
+      onTap: onTap,
+      child: outlined,
+    );
   }
 }
 

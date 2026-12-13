@@ -40,9 +40,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          backupSettingsControllerProvider.overrideWith(
-            () => notifier,
-          ),
+          backupSettingsControllerProvider.overrideWith(() => notifier),
           backupControllerProvider.overrideWith(FakeBackup.new),
         ],
         child: MaterialApp(
@@ -62,7 +60,9 @@ void main() {
     expect(find.text('Choose a folder'), findsOneWidget);
   });
 
-  testWidgets('the folder row uses the shared tile and a chevron', (tester) async {
+  testWidgets('the folder row uses the shared tile and a chevron', (
+    tester,
+  ) async {
     await pump(
       tester,
       const BackupSettings(
@@ -87,8 +87,9 @@ void main() {
     expect(find.text('Choose a folder'), findsNothing);
   });
 
-  testWidgets('the period dialog shows description, value, chips and ends',
-      (tester) async {
+  testWidgets('the period dialog shows description, value, chips and ends', (
+    tester,
+  ) async {
     await pump(tester, const BackupSettings());
     await tester.tap(find.text('Every 7 days'));
     await tester.pumpAndSettle();
@@ -106,8 +107,9 @@ void main() {
     expect(find.text('31', skipOffstage: false), findsOneWidget);
   });
 
-  testWidgets('tapping a chip sets the value and Save records it',
-      (tester) async {
+  testWidgets('tapping a chip sets the value and Save records it', (
+    tester,
+  ) async {
     await pump(tester, const BackupSettings());
     await tester.tap(find.text('Every 7 days'));
     await tester.pumpAndSettle();
@@ -137,15 +139,18 @@ void main() {
     expect(fake!.periodCalls, isEmpty);
   });
 
-  testWidgets('the keep-files dialog has no chips and Save records it',
-      (tester) async {
+  testWidgets('the keep-files dialog has no chips and Save records it', (
+    tester,
+  ) async {
     await pump(tester, const BackupSettings());
     await tester.tap(find.text('Keep 3 files'));
     await tester.pumpAndSettle();
 
     expect(find.text('Daily'), findsNothing);
-    expect(find.text('How many backups to keep before the oldest is removed'),
-        findsOneWidget);
+    expect(
+      find.text('How many backups to keep before the oldest is removed'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();

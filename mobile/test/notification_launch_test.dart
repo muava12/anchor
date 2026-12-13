@@ -31,10 +31,7 @@ void main() {
       );
 
       expect(takePendingReminderActions(), [
-        const ReminderAction(
-          type: ReminderActionType.snooze,
-          noteId: 'note-2',
-        ),
+        const ReminderAction(type: ReminderActionType.snooze, noteId: 'note-2'),
       ]);
     });
 

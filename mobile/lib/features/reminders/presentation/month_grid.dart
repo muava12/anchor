@@ -44,7 +44,8 @@ class MonthGrid extends StatelessWidget {
       Duration(days: (first.weekday % 7 - firstWeekday) % 7),
     );
     final today = DateTime(now.year, now.month, now.day);
-    final canGoBack = allowPastDays || DateTime(now.year, now.month).isBefore(first);
+    final canGoBack =
+        allowPastDays || DateTime(now.year, now.month).isBefore(first);
     Widget arrow(IconData icon, String label, DateTime? to) => BarButton(
       icon: icon,
       label: label,

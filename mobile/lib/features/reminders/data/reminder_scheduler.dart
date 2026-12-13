@@ -326,20 +326,18 @@ Future<ReminderSyncReport> applyReminders(
 }) async {
   final wanted = {for (final item in desired) item.id};
   var cancelled = 0;
-  final orphans = pending.keys.where(
-    (id) {
-      if (wanted.contains(id)) return false;
-      final at = pending[id];
-      // Unknown time (null): the OS holds it and a previous app instance
-      // scheduled it. Leave it alone.
-      if (at == null) return false;
-      // Inside the grace period: freshly fired, the heads-up is showing.
-      if (at.isAfter(_nowLocal().subtract(_cancelGrace))) return false;
-      // Older than the grace period: a leftover the reconcile should cancel.
-      cancelled++;
-      return true;
-    },
-  ).toList();
+  final orphans = pending.keys.where((id) {
+    if (wanted.contains(id)) return false;
+    final at = pending[id];
+    // Unknown time (null): the OS holds it and a previous app instance
+    // scheduled it. Leave it alone.
+    if (at == null) return false;
+    // Inside the grace period: freshly fired, the heads-up is showing.
+    if (at.isAfter(_nowLocal().subtract(_cancelGrace))) return false;
+    // Older than the grace period: a leftover the reconcile should cancel.
+    cancelled++;
+    return true;
+  }).toList();
   var failed = 0;
 
   for (final id in orphans) {

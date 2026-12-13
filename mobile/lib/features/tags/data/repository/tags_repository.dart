@@ -100,9 +100,7 @@ class TagsRepository {
           localRev: drift.Value(prior.localRev + 1),
         ),
       );
-      await (db.delete(
-        db.noteTags,
-      )..where((tbl) => tbl.tagId.equals(id))).go();
+      await (db.delete(db.noteTags)..where((tbl) => tbl.tagId.equals(id))).go();
     });
 
     scheduleAppSync(trigger: 'TagsRepo.deleteTag');

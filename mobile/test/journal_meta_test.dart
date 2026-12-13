@@ -89,8 +89,7 @@ void main() {
     });
 
     test('a date without a time leaves entryAt null', () {
-      const content =
-          '{"ops":[{"insert":"date: 2026-11-17\\n---\\nx\\n"}]}';
+      const content = '{"ops":[{"insert":"date: 2026-11-17\\n---\\nx\\n"}]}';
       final entry = parseJournalContent(content);
       expect(entry.meta.entryAt, isNull);
     });
@@ -109,7 +108,10 @@ void main() {
           '{"ops":[{"insert":"date: 2026-11-17\\ntime: 09:41\\ntz: +07:00\\n---\\nx\\n"}]}';
       final entry = parseJournalContent(content);
       expect(entry.meta.tzOffset, 420);
-      expect(composeJournalContent(entry.meta, entry.body), contains('tz: +07:00'));
+      expect(
+        composeJournalContent(entry.meta, entry.body),
+        contains('tz: +07:00'),
+      );
     });
 
     test('a tz without date/time and negative offsets round-trip', () {

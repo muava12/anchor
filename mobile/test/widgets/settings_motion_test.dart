@@ -19,8 +19,9 @@ void main() {
     when(() => preferences.setMotionSpeedName(any())).thenAnswer((_) async {});
     when(() => preferences.setThemeMode(any())).thenAnswer((_) async {});
     when(() => preferences.setDisplayDensity(any())).thenAnswer((_) async {});
-    when(() => preferences.setSortChecklistItems(any()))
-        .thenAnswer((_) async {});
+    when(
+      () => preferences.setSortChecklistItems(any()),
+    ).thenAnswer((_) async {});
     when(() => preferences.setNoteFont(any())).thenAnswer((_) async {});
     when(() => preferences.setNoteTextSize(any())).thenAnswer((_) async {});
   });

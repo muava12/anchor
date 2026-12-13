@@ -1059,7 +1059,10 @@ void main() {
       return [
         for (final line in parsed)
           (
-            text.substring(line.startOffset, line.startOffset + line.length - 1),
+            text.substring(
+              line.startOffset,
+              line.startOffset + line.length - 1,
+            ),
             line.listType ?? '',
             line.indent,
           ),
@@ -1092,10 +1095,7 @@ void main() {
         ('c1', 'checked', 0),
       ]);
       final afterSink = parseDocumentLines(doc);
-      expect(
-        afterSink[3].anchorHome,
-        encodeChecklistHome('P', 1),
-      );
+      expect(afterSink[3].anchorHome, encodeChecklistHome('P', 1));
 
       // Uncheck c1 (now the last line).
       flipLast(doc, 'unchecked');
@@ -1125,8 +1125,7 @@ void main() {
       ]);
     });
 
-    test('an unchecked child whose parent is gone falls back to the tail',
-        () {
+    test('an unchecked child whose parent is gone falls back to the tail', () {
       // c1 remembers home P|1, but p was deleted since it sank.
       final doc = restoreDoc([
         ('c2', 'unchecked', 1, 'C2'),
@@ -1137,7 +1136,9 @@ void main() {
       doc.compose(
         Delta()
           ..retain(lastNewline)
-          ..retain(1, {checklistHomeAttribute.key: encodeChecklistHome('P', 1)}),
+          ..retain(1, {
+            checklistHomeAttribute.key: encodeChecklistHome('P', 1),
+          }),
         ChangeSource.local,
       );
       flipLast(doc, 'unchecked');
@@ -1150,27 +1151,31 @@ void main() {
       ]);
     });
 
-    test('an unchecked child whose parent is checked falls back to the tail',
-        () {
-      final doc = restoreDoc([
-        ('p', 'checked', 0, 'P'),
-        ('c2', 'checked', 1, 'C2'),
-        ('c1', 'checked', 0, 'C1'),
-      ]);
-      doc.compose(
-        Delta()
-          ..retain(doc.length - 1)
-          ..retain(1, {checklistHomeAttribute.key: encodeChecklistHome('P', 1)}),
-        ChangeSource.local,
-      );
-      flipLast(doc, 'unchecked');
-      applyPlan(doc, prefer: 2);
-      // Parent p is checked, so c1 cannot return under it; it keeps the
-      // open-tail fallback at its own indent (0), never the remembered 1.
-      final lines = parseDocumentLines(doc);
-      final c1 = lines.firstWhere((l) => l.anchorId == 'C1');
-      expect(c1.indent, 0);
-      expect(c1.anchorHome, encodeChecklistHome('P', 1));
-    });
+    test(
+      'an unchecked child whose parent is checked falls back to the tail',
+      () {
+        final doc = restoreDoc([
+          ('p', 'checked', 0, 'P'),
+          ('c2', 'checked', 1, 'C2'),
+          ('c1', 'checked', 0, 'C1'),
+        ]);
+        doc.compose(
+          Delta()
+            ..retain(doc.length - 1)
+            ..retain(1, {
+              checklistHomeAttribute.key: encodeChecklistHome('P', 1),
+            }),
+          ChangeSource.local,
+        );
+        flipLast(doc, 'unchecked');
+        applyPlan(doc, prefer: 2);
+        // Parent p is checked, so c1 cannot return under it; it keeps the
+        // open-tail fallback at its own indent (0), never the remembered 1.
+        final lines = parseDocumentLines(doc);
+        final c1 = lines.firstWhere((l) => l.anchorId == 'C1');
+        expect(c1.indent, 0);
+        expect(c1.anchorHome, encodeChecklistHome('P', 1));
+      },
+    );
   });
 }

@@ -324,7 +324,6 @@ void main() {
       reason: 'time, mood and chip must share a centre line: $centres',
     );
   });
-
 }
 
 class _Tags extends TagsController {

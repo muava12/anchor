@@ -23,8 +23,7 @@ class _HideJournalOptions extends NotesViewOptionsNotifier {
   final bool hide;
 
   @override
-  Future<NotesViewOptions> build() async =>
-      NotesViewOptions(hideJournal: hide);
+  Future<NotesViewOptions> build() async => NotesViewOptions(hideJournal: hide);
 }
 
 class _Tag extends SelectedTagFilter {

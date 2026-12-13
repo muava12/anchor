@@ -116,8 +116,9 @@ class LocalNotificationGateway implements NotificationGateway {
 
   /// Drives the native exact-alarm reminder stack (Android). The silent tier
   /// and any non-Android platform stay on the plugin.
-  final MethodChannel _reminderChannel =
-      const MethodChannel('moek.anchor.notex/reminder_actions');
+  final MethodChannel _reminderChannel = const MethodChannel(
+    'moek.anchor.notex/reminder_actions',
+  );
 
   bool _initialized = false;
 
@@ -216,8 +217,9 @@ class LocalNotificationGateway implements NotificationGateway {
 
   @override
   Future<List<int>> pendingIds() async {
-    final pluginIds =
-        (await _plugin.pendingNotificationRequests()).map((request) => request.id);
+    final pluginIds = (await _plugin.pendingNotificationRequests()).map(
+      (request) => request.id,
+    );
     final native = (await _nativePendingTimes()).keys;
     return {...pluginIds, ...native}.toList();
   }
@@ -318,12 +320,15 @@ class LocalNotificationGateway implements NotificationGateway {
   Future<Map<int, DateTime?>> _nativePendingTimes() async {
     if (!Platform.isAndroid) return {};
     try {
-      final result =
-          await _reminderChannel.invokeMethod<Map<Object?, Object?>>('pendingReminders');
+      final result = await _reminderChannel.invokeMethod<Map<Object?, Object?>>(
+        'pendingReminders',
+      );
       if (result == null || result.isEmpty) return {};
       return <int, DateTime?>{
         for (final entry in result.entries)
-          entry.key as int: DateTime.fromMillisecondsSinceEpoch(entry.value as int),
+          entry.key as int: DateTime.fromMillisecondsSinceEpoch(
+            entry.value as int,
+          ),
       };
     } on PlatformException {
       return {};
@@ -347,7 +352,9 @@ class LocalNotificationGateway implements NotificationGateway {
   Future<void> _cancelNativeReminder(int id) async {
     if (!Platform.isAndroid) return;
     try {
-      await _reminderChannel.invokeMethod('cancelReminder', <String, Object?>{'id': id});
+      await _reminderChannel.invokeMethod('cancelReminder', <String, Object?>{
+        'id': id,
+      });
     } on PlatformException {
       // The native side is absent; the plugin cancel still stands.
     } on MissingPluginException {
@@ -475,8 +482,8 @@ class LocalNotificationGateway implements NotificationGateway {
     if (!Platform.isAndroid) return false;
     try {
       return await _reminderChannel.invokeMethod<bool>(
-        'canUseFullScreenIntent',
-      ) ??
+            'canUseFullScreenIntent',
+          ) ??
           false;
     } on PlatformException {
       return false;

@@ -235,11 +235,7 @@ class _AppPinPadState extends ConsumerState<AppPinPad> {
 
 /// Four dots and the keys that fill them. No system keyboard.
 class AppPinEntry extends StatefulWidget {
-  const AppPinEntry({
-    super.key,
-    required this.onComplete,
-    this.enabled = true,
-  });
+  const AppPinEntry({super.key, required this.onComplete, this.enabled = true});
 
   /// Called once four digits are typed, with the dots still full.
   ///

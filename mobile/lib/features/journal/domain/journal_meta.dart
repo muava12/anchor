@@ -66,13 +66,12 @@ class JournalMeta {
     DateTime? entryAt,
     Map<String, String>? extras,
     int? tzOffset,
-  }) =>
-      JournalMeta(
-        mood: mood ?? this.mood,
-        entryAt: entryAt ?? this.entryAt,
-        extras: extras ?? this.extras,
-        tzOffset: tzOffset ?? this.tzOffset,
-      );
+  }) => JournalMeta(
+    mood: mood ?? this.mood,
+    entryAt: entryAt ?? this.entryAt,
+    extras: extras ?? this.extras,
+    tzOffset: tzOffset ?? this.tzOffset,
+  );
 
   /// A copy without a mood.
   JournalMeta clearMood() =>
@@ -87,12 +86,8 @@ class JournalMeta {
       mapEquals(other.extras, extras);
 
   @override
-  int get hashCode => Object.hash(
-    mood,
-    entryAt,
-    tzOffset,
-    Object.hashAll(extras.entries),
-  );
+  int get hashCode =>
+      Object.hash(mood, entryAt, tzOffset, Object.hashAll(extras.entries));
 }
 
 /// A stored note split into its metadata header and its body.

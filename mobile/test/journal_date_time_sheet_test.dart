@@ -39,9 +39,7 @@ void main() {
     sheet = result;
   }
 
-  testWidgets('shows the title, a month grid and a time wheel', (
-    tester,
-  ) async {
+  testWidgets('shows the title, a month grid and a time wheel', (tester) async {
     await openSheet(tester, initial: DateTime(2026, 12, 20, 9, 30));
 
     expect(find.text('Date & time'), findsOneWidget);
@@ -76,10 +74,7 @@ void main() {
 
     final picked = await sheet;
     expect(picked, isNotNull);
-    expect(
-      picked,
-      DateTime(2026, 12, 12, pickedTime.hour, pickedTime.minute),
-    );
+    expect(picked, DateTime(2026, 12, 12, pickedTime.hour, pickedTime.minute));
   });
 
   testWidgets('Save rounds the minute to the wheel step (09:41 saves 09:40)', (

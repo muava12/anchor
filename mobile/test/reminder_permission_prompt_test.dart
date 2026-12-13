@@ -281,7 +281,9 @@ void main() {
   });
 
   testWidgets('overlay is not offered when already granted', (tester) async {
-    final gateway = FakeGateway()..sdk = 29..overlay = true;
+    final gateway = FakeGateway()
+      ..sdk = 29
+      ..overlay = true;
     await run(tester, gateway, trigger: ReminderPermissionTrigger.userSet);
 
     expect(find.text('Show reminders over other apps?'), findsNothing);
@@ -294,26 +296,29 @@ void main() {
     expect(find.text('Show reminders over other apps?'), findsNothing);
   });
 
-  testWidgets(
-    'full-screen intent is offered on Android 14+ when not allowed',
-    (tester) async {
-      final gateway = FakeGateway(exact: true)..sdk = 34..overlay = true;
-      await run(tester, gateway, trigger: ReminderPermissionTrigger.userSet);
+  testWidgets('full-screen intent is offered on Android 14+ when not allowed', (
+    tester,
+  ) async {
+    final gateway = FakeGateway(exact: true)
+      ..sdk = 34
+      ..overlay = true;
+    await run(tester, gateway, trigger: ReminderPermissionTrigger.userSet);
 
-      expect(find.text('Keep reminders visible'), findsOneWidget);
+    expect(find.text('Keep reminders visible'), findsOneWidget);
 
-      await tester.tap(find.text('Open settings'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('Open settings'));
+    await tester.pumpAndSettle();
 
-      expect(gateway.fsiRequests, 1);
-      expect(prefs.offeredFullScreen, isTrue);
-    },
-  );
+    expect(gateway.fsiRequests, 1);
+    expect(prefs.offeredFullScreen, isTrue);
+  });
 
   testWidgets(
     'full-screen intent is not offered on Android 13, when allowed, or twice',
     (tester) async {
-      final gateway = FakeGateway(exact: true)..sdk = 33..overlay = true;
+      final gateway = FakeGateway(exact: true)
+        ..sdk = 33
+        ..overlay = true;
 
       // Android 13: the step is gated on SDK 34.
       await run(tester, gateway, trigger: ReminderPermissionTrigger.userSet);

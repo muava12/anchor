@@ -53,13 +53,7 @@ enum Spring {
     double to, {
     double velocity = 0,
     double precision = 0.0005,
-  }) => _spring(
-    duration,
-    from,
-    to,
-    velocity: velocity,
-    precision: precision,
-  );
+  }) => _spring(duration, from, to, velocity: velocity, precision: precision);
 
   /// [simulation] with the design duration, ignoring the motion setting.
   Simulation simulationNormal(

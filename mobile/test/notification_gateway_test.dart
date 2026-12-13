@@ -243,28 +243,41 @@ void main() {
       recurrence: 'none',
     );
 
-    test('a reminder the plugin still holds is retired from the plugin', () async {
-      when(() => plugin.pendingNotificationRequests()).thenAnswer(
-        (_) async => [
-          const PendingNotificationRequest(7, 'Shopping', 'milk', 'n1'),
-        ],
-      );
-      when(() => plugin.cancel(id: any(named: 'id'))).thenAnswer((_) async {});
+    test(
+      'a reminder the plugin still holds is retired from the plugin',
+      () async {
+        when(() => plugin.pendingNotificationRequests()).thenAnswer(
+          (_) async => [
+            const PendingNotificationRequest(7, 'Shopping', 'milk', 'n1'),
+          ],
+        );
+        when(
+          () => plugin.cancel(id: any(named: 'id')),
+        ).thenAnswer((_) async {});
 
-      final gateway = LocalNotificationGateway(plugin, armNativeReminders: true);
-      await gateway.schedule(reminder(7));
+        final gateway = LocalNotificationGateway(
+          plugin,
+          armNativeReminders: true,
+        );
+        await gateway.schedule(reminder(7));
 
-      expect(calls, contains('armReminder'));
-      verify(() => plugin.cancel(id: 7)).called(1);
-    });
+        expect(calls, contains('armReminder'));
+        verify(() => plugin.cancel(id: 7)).called(1);
+      },
+    );
 
     test('a card the shade is showing is never cancelled', () async {
       // The plugin holds nothing for this id: the card on screen was posted
       // natively, and the plugin's cancel would remove it from the shade.
-      when(() => plugin.pendingNotificationRequests()).thenAnswer((_) async => []);
+      when(
+        () => plugin.pendingNotificationRequests(),
+      ).thenAnswer((_) async => []);
       when(() => plugin.cancel(id: any(named: 'id'))).thenAnswer((_) async {});
 
-      final gateway = LocalNotificationGateway(plugin, armNativeReminders: true);
+      final gateway = LocalNotificationGateway(
+        plugin,
+        armNativeReminders: true,
+      );
       await gateway.schedule(reminder(9));
 
       expect(calls, contains('armReminder'));

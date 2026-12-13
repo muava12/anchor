@@ -13,7 +13,9 @@ class BackupSettingsController extends _$BackupSettingsController {
     final folderUri = await repository.getBackupFolder();
     return BackupSettings(
       folderUri: folderUri,
-      folderName: folderUri == null ? null : BackupSettings.nameFromUri(folderUri),
+      folderName: folderUri == null
+          ? null
+          : BackupSettings.nameFromUri(folderUri),
       automatic: await repository.getBackupAutomatic(),
       periodDays: await repository.getBackupPeriodDays(),
       keepFiles: await repository.getBackupKeepFiles(),
