@@ -112,17 +112,18 @@ void main() {
     expect(container.read(appLockEnabledProvider), isFalse);
   });
 
-  testWidgets('the change PIN row stays dimmed and inert while the lock is off', (
-    tester,
-  ) async {
-    await _pumpSettings(tester, preferences: FakePinPreferences());
+  testWidgets(
+    'the change PIN row stays dimmed and inert while the lock is off',
+    (tester) async {
+      await _pumpSettings(tester, preferences: FakePinPreferences());
 
-    expect(find.text('Change PIN'), findsOneWidget);
-    // The row does not answer taps, so the change-PIN sheet does not open.
-    await tester.tap(find.text('Change PIN'), warnIfMissed: false);
-    await tester.pumpAndSettle();
-    expect(find.text('Choose a new PIN'), findsNothing);
-  });
+      expect(find.text('Change PIN'), findsOneWidget);
+      // The row does not answer taps, so the change-PIN sheet does not open.
+      await tester.tap(find.text('Change PIN'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.text('Choose a new PIN'), findsNothing);
+    },
+  );
 
   testWidgets('the change PIN row is there while the lock is on', (
     tester,
