@@ -395,10 +395,7 @@ CheckedSectionPlan? checklistCheckedSectionPlan(
         ...?attrPatches[late.start],
         checklistHomeAttribute.key: parent == null
             ? null
-            : encodeChecklistHome(
-                ids[parent.start]!,
-                lines[late.start].indent,
-              ),
+            : encodeChecklistHome(ids[parent.start]!, lines[late.start].indent),
       };
       _appendWholeBlock(late, 0, done, doneIndents, late: null);
       placed = true;
@@ -406,8 +403,8 @@ CheckedSectionPlan? checklistCheckedSectionPlan(
       final home = parseChecklistHome(lines[late.start].anchorHome);
       final homeParent =
           home != null && home.parentId != lines[late.start].anchorId
-              ? home
-              : null;
+          ? home
+          : null;
       final parentIndex = homeParent == null
           ? null
           : _lineWithAnchorId(lines, groupStart, groupEnd, homeParent.parentId);
@@ -525,10 +522,7 @@ void _appendBlock(
       ...?attrPatches[block.start],
       checklistHomeAttribute.key: parent == null
           ? null
-          : encodeChecklistHome(
-              ids[parent.start]!,
-              lines[block.start].indent,
-            ),
+          : encodeChecklistHome(ids[parent.start]!, lines[block.start].indent),
     };
     _appendWholeBlock(block, 0, done, doneIndents, late: late);
     return;

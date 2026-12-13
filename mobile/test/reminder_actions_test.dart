@@ -231,13 +231,16 @@ void main() {
       ]);
     });
 
-    test('every button brings the app to the front so the press is delivered', () {
-      final actions = reminderActions(english);
+    test(
+      'every button brings the app to the front so the press is delivered',
+      () {
+        final actions = reminderActions(english);
 
-      expect(actions.first.showsUserInterface, isTrue);
-      expect(actions[1].showsUserInterface, isTrue);
-      expect(actions[2].showsUserInterface, isTrue);
-    });
+        expect(actions.first.showsUserInterface, isTrue);
+        expect(actions[1].showsUserInterface, isTrue);
+        expect(actions[2].showsUserInterface, isTrue);
+      },
+    );
 
     test('done and dismiss clear the card, snooze keeps it', () {
       final actions = reminderActions(english);

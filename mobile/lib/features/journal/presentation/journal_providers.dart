@@ -43,8 +43,9 @@ Future<Tag> ensureJournalTag(WidgetRef ref) async {
   return ref.read(tagsControllerProvider.notifier).createTag('journal');
 }
 
-final journalQueryProvider =
-    NotifierProvider<JournalQuery, String>(JournalQuery.new);
+final journalQueryProvider = NotifierProvider<JournalQuery, String>(
+  JournalQuery.new,
+);
 
 class JournalQuery extends Notifier<String> {
   @override
@@ -60,7 +61,8 @@ final journalDaysProvider = Provider<List<JournalDay>>((ref) {
   final kept = query.isEmpty
       ? notes
       : [
-          for (final note in notes) if (_matches(note, query)) note,
+          for (final note in notes)
+            if (_matches(note, query)) note,
         ];
   return groupJournalDays(kept);
 });
@@ -81,8 +83,8 @@ final journalEntryCountsProvider = Provider<Map<DateTime, int>>((ref) {
 
 bool _matches(Note note, String query) {
   if (note.title.toLowerCase().contains(query)) return true;
-  final body =
-      plainTextOf(parseJournalContent(note.content).body ?? note.content)
-          .toLowerCase();
+  final body = plainTextOf(
+    parseJournalContent(note.content).body ?? note.content,
+  ).toLowerCase();
   return body.contains(query);
 }

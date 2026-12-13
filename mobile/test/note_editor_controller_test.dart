@@ -323,10 +323,7 @@ void main() {
       note: Note(
         id: 'n2',
         title: 'Journal',
-        content: composeJournalContent(
-          meta,
-          '{"ops":[{"insert":"body\\n"}]}',
-        ),
+        content: composeJournalContent(meta, '{"ops":[{"insert":"body\\n"}]}'),
       ),
       codec: codec,
     );

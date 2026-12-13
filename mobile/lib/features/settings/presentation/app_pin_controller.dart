@@ -131,6 +131,4 @@ class AppPinController extends AsyncNotifier<AppPinState> {
 }
 
 final appPinControllerProvider =
-    AsyncNotifierProvider<AppPinController, AppPinState>(
-      AppPinController.new,
-    );
+    AsyncNotifierProvider<AppPinController, AppPinState>(AppPinController.new);

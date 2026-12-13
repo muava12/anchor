@@ -501,27 +501,16 @@ class _SecuritySection extends ConsumerWidget {
                   semanticLabel: l10n.settingsLockGrace,
                   value: graceMinutes,
                   segments: [
-                    Segment(
-                      value: 0,
-                      label: l10n.settingsLockGraceOff,
-                    ),
-                    Segment(
-                      value: 1,
-                      label: l10n.settingsLockGraceMinutes(1),
-                    ),
-                    Segment(
-                      value: 5,
-                      label: l10n.settingsLockGraceMinutes(5),
-                    ),
+                    Segment(value: 0, label: l10n.settingsLockGraceOff),
+                    Segment(value: 1, label: l10n.settingsLockGraceMinutes(1)),
+                    Segment(value: 5, label: l10n.settingsLockGraceMinutes(5)),
                     Segment(
                       value: 15,
                       label: l10n.settingsLockGraceMinutes(15),
                     ),
                   ],
                   onChanged: (minutes) {
-                    ref
-                        .read(appLockGraceMinutesProvider.notifier)
-                        .set(minutes);
+                    ref.read(appLockGraceMinutesProvider.notifier).set(minutes);
                     ref
                         .read(preferencesRepositoryProvider)
                         .setLockGraceMinutes(minutes);

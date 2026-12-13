@@ -66,9 +66,7 @@ Future<void> promptReminderSnooze(
     final repeatText = repeat != null && repeat.repeats
         ? repeatLabel(repeat, l10n)
         : null;
-    final label = [title, ?repeatText]
-        .where((s) => s.isNotEmpty)
-        .join(' · ');
+    final label = [title, ?repeatText].where((s) => s.isNotEmpty).join(' · ');
     await showSnoozeSheet(
       context,
       recurring: recurring,

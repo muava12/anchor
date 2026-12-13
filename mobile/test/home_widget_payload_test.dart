@@ -184,10 +184,14 @@ void main() {
     });
 
     test('leaves journal entries out of the payload', () {
-      final payload = buildHomeWidgetPayload([
-        _note(id: 'plain', tagIds: const ['work']),
-        _note(id: 'entry', tagIds: const [_journalTagId]),
-      ], loggedIn: true, journalTagId: _journalTagId);
+      final payload = buildHomeWidgetPayload(
+        [
+          _note(id: 'plain', tagIds: const ['work']),
+          _note(id: 'entry', tagIds: const [_journalTagId]),
+        ],
+        loggedIn: true,
+        journalTagId: _journalTagId,
+      );
 
       final ids = (_decode(payload)['notes'] as List).map((n) => n['id']);
       expect(ids, ['plain']);
@@ -204,24 +208,34 @@ void main() {
     });
 
     test('does not let journal entries take a slot in the cap', () {
-      final payload = buildHomeWidgetPayload([
-        for (var i = 0; i < 12; i++)
-          _note(id: 'entry$i', tagIds: const [_journalTagId]),
-        for (var i = 0; i < 25; i++) _note(id: 'plain$i'),
-      ], loggedIn: true, journalTagId: _journalTagId);
+      final payload = buildHomeWidgetPayload(
+        [
+          for (var i = 0; i < 12; i++)
+            _note(id: 'entry$i', tagIds: const [_journalTagId]),
+          for (var i = 0; i < 25; i++) _note(id: 'plain$i'),
+        ],
+        loggedIn: true,
+        journalTagId: _journalTagId,
+      );
 
       final ids = (_decode(payload)['notes'] as List).map((n) => n['id']);
-      expect(ids, [
-        for (var i = 0; i < homeWidgetMaxNotes; i++) 'plain$i',
-      ]);
+      expect(ids, [for (var i = 0; i < homeWidgetMaxNotes; i++) 'plain$i']);
     });
 
     test('keeps pinned-first order after dropping journal entries', () {
-      final payload = buildHomeWidgetPayload([
-        _note(id: 'entryPinned', isPinned: true, tagIds: const [_journalTagId]),
-        _note(id: 'pinned', isPinned: true),
-        _note(id: 'recent'),
-      ], loggedIn: true, journalTagId: _journalTagId);
+      final payload = buildHomeWidgetPayload(
+        [
+          _note(
+            id: 'entryPinned',
+            isPinned: true,
+            tagIds: const [_journalTagId],
+          ),
+          _note(id: 'pinned', isPinned: true),
+          _note(id: 'recent'),
+        ],
+        loggedIn: true,
+        journalTagId: _journalTagId,
+      );
 
       final ids = (_decode(payload)['notes'] as List).map((n) => n['id']);
       expect(ids, ['pinned', 'recent']);

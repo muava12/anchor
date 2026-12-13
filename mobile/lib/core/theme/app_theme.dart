@@ -9,10 +9,7 @@ import 'note_typography.dart';
 import 'tokens/anchor_tokens.dart';
 
 abstract final class AppTheme {
-  static final Map<
-    (Brightness, DisplayDensity, NoteFont, double),
-    ThemeData
-  >
+  static final Map<(Brightness, DisplayDensity, NoteFont, double), ThemeData>
   _cache = {};
 
   static ThemeData light([

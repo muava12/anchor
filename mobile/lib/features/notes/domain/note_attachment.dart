@@ -95,7 +95,8 @@ abstract class NoteAttachment with _$NoteAttachment {
     @Default(0) int position,
     String? uploadedByUserId,
     @JsonKey(includeFromJson: false, includeToJson: false) String? localPath,
-    @JsonKey(includeFromJson: false, includeToJson: false) String? compressedPath,
+    @JsonKey(includeFromJson: false, includeToJson: false)
+    String? compressedPath,
     @JsonKey(includeFromJson: false, includeToJson: false)
     @Default(AttachmentCompressionStatus.none)
     AttachmentCompressionStatus compressionStatus,

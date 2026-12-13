@@ -73,9 +73,7 @@ class LocalDeviceAuthenticator implements DeviceAuthenticator {
         // The prompt survives the settings screen the person may have to open.
         persistAcrossBackgrounding: true,
         // Only Android is given a message: iOS keeps the plugin's defaults.
-        authMessages: [
-          AndroidAuthMessages(cancelButton: l10n.appPinUsePin),
-        ],
+        authMessages: [AndroidAuthMessages(cancelButton: l10n.appPinUsePin)],
       );
       return didAuthenticate
           ? DeviceAuthOutcome.unlocked
@@ -173,7 +171,9 @@ class BiometricsAvailable extends Notifier<bool> {
   Future<void> _probe() async {
     bool available;
     try {
-      available = await ref.read(localAuthenticationProvider).canCheckBiometrics;
+      available = await ref
+          .read(localAuthenticationProvider)
+          .canCheckBiometrics;
     } catch (error) {
       AppLogger.instance.warn(
         LogTags.auth,
@@ -266,7 +266,8 @@ class AppLockController extends _$AppLockController {
     } catch (error) {
       // The adapter maps the platform errors, so this is unexpected.
       AppLogger.instance.warn(LogTags.auth, 'App lock prompt failed: $error');
-      return DeviceAuthOutcome.failed;    } finally {
+      return DeviceAuthOutcome.failed;
+    } finally {
       _asking = false;
     }
   }

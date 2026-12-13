@@ -13,13 +13,7 @@ class TimeWheel extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.anchor;
     // The wheel steps by one minute, so show the exact picked minute.
-    final start = DateTime(
-      at.year,
-      at.month,
-      at.day,
-      at.hour,
-      at.minute,
-    );
+    final start = DateTime(at.year, at.month, at.day, at.hour, at.minute);
     return SizedBox(
       height: 180, // off-scale: five rows of the time wheel
       child: CupertinoTheme(

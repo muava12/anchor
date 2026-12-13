@@ -56,9 +56,6 @@ void main() {
   testWidgets('the remove button keeps a 44 dp touch target', (tester) async {
     await pump(tester);
 
-    expect(
-      tester.getSize(find.bySemanticsLabel('Remove')),
-      const Size(44, 44),
-    );
+    expect(tester.getSize(find.bySemanticsLabel('Remove')), const Size(44, 44));
   });
 }

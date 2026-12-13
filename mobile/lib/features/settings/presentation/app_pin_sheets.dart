@@ -139,9 +139,9 @@ class _CreatePinSheetState extends State<_CreatePinSheet> {
                 Text(
                   l10n.appPinMismatch,
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colors.statusDanger,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(color: colors.statusDanger),
                 ),
                 const SizedBox(height: AnchorTokens.space24),
               ],

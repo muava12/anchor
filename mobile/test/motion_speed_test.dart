@@ -57,7 +57,10 @@ void main() {
 
   test('the normal duration ignores the fast setting', () {
     MotionSpeed.current = MotionSpeed.fast;
-    expect(Spring.snappy.durationNormal, AnchorTokens.motionSpringSnappyDuration);
+    expect(
+      Spring.snappy.durationNormal,
+      AnchorTokens.motionSpringSnappyDuration,
+    );
     expect(
       Spring.snappy.duration,
       lessThan(AnchorTokens.motionSpringSnappyDuration),
@@ -78,5 +81,6 @@ void main() {
 
 /// The curve at ten points from 0 to 1, rounded so a Float32 wobble is ignored.
 List<double> _samples(Curve curve) => [
-  for (var i = 0; i <= 10; i++) double.parse(curve.transform(i / 10).toStringAsFixed(4)),
+  for (var i = 0; i <= 10; i++)
+    double.parse(curve.transform(i / 10).toStringAsFixed(4)),
 ];

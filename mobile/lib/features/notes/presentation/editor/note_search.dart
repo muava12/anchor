@@ -23,11 +23,7 @@ List<TextRange> findMatches(String text, String query) {
 /// What the note screen searches for, and where it is.
 @immutable
 class NoteSearch {
-  const NoteSearch({
-    this.query = '',
-    this.matches = const [],
-    this.active = 0,
-  });
+  const NoteSearch({this.query = '', this.matches = const [], this.active = 0});
 
   const NoteSearch.empty() : this();
 

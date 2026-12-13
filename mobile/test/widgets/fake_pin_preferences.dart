@@ -12,10 +12,7 @@ class _FallbackAttempts extends Fake implements AppPinAttempts {}
 /// Everything the app lock and the PIN pad read or write is real enough to
 /// survive a check, so a test sees what the code actually saved.
 class FakePinPreferences extends Mock implements PreferencesRepository {
-  FakePinPreferences({
-    this.record,
-    this.attempts = const AppPinAttempts(),
-  }) {
+  FakePinPreferences({this.record, this.attempts = const AppPinAttempts()}) {
     registerFallbackValue(_FallbackAttempts());
     registerFallbackValue(DateTime(2000));
     registerFallbackValue(AppUnlockMethod.biometric);

@@ -30,16 +30,14 @@ void main() {
     when(() => preferences.setMotionSpeedName(any())).thenAnswer((_) async {});
     when(() => preferences.setThemeMode(any())).thenAnswer((_) async {});
     when(() => preferences.setDisplayDensity(any())).thenAnswer((_) async {});
-    when(() => preferences.setSortChecklistItems(any()))
-        .thenAnswer((_) async {});
+    when(
+      () => preferences.setSortChecklistItems(any()),
+    ).thenAnswer((_) async {});
     when(() => preferences.setNoteFont(any())).thenAnswer((_) async {});
     when(() => preferences.setNoteTextSize(any())).thenAnswer((_) async {});
-    when(() => preferences.setAppLockEnabled(any()))
-        .thenAnswer((_) async {});
-    when(() => preferences.setLockGraceMinutes(any()))
-        .thenAnswer((_) async {});
-    when(() => preferences.setUnlockMethod(any()))
-        .thenAnswer((_) async {});
+    when(() => preferences.setAppLockEnabled(any())).thenAnswer((_) async {});
+    when(() => preferences.setLockGraceMinutes(any())).thenAnswer((_) async {});
+    when(() => preferences.setUnlockMethod(any())).thenAnswer((_) async {});
     when(preferences.getBackupFolder).thenAnswer((_) async => null);
     when(preferences.getBackupAutomatic).thenAnswer((_) async => true);
     when(preferences.getBackupPeriodDays).thenAnswer((_) async => 7);
@@ -60,9 +58,7 @@ void main() {
         appBootstrapProvider.overrideWithValue(
           AppBootstrap(appLockEnabled: isLocked, lockGraceMinutes: 5),
         ),
-        biometricsAvailableProvider.overrideWith(
-          () => _StubBiometrics(true),
-        ),
+        biometricsAvailableProvider.overrideWith(() => _StubBiometrics(true)),
         preferencesRepositoryProvider.overrideWithValue(preferences),
       ],
     );
@@ -95,7 +91,10 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(SettingsScreen)),
     );
-    expect(container.read(appUnlockMethodSettingProvider), AppUnlockMethod.biometric);
+    expect(
+      container.read(appUnlockMethodSettingProvider),
+      AppUnlockMethod.biometric,
+    );
     expect(find.text('Change PIN'), findsOneWidget);
   });
 
@@ -105,7 +104,9 @@ void main() {
     await pump(tester);
     await tester.tap(find.text('PIN'));
     await tester.pump();
-    final container = ProviderScope.containerOf(tester.element(find.byType(SettingsScreen)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SettingsScreen)),
+    );
     expect(container.read(appUnlockMethodSettingProvider), AppUnlockMethod.pin);
   });
 

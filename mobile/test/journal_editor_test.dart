@@ -54,13 +54,13 @@ void main() {
     prefs = _MockPrefs();
     gateway = FakeGateway();
     when(() => notes.updateNote(any())).thenAnswer((_) async {});
-    when(() => notes.watchNote(any())).thenAnswer(
-      (_) => const Stream<Note?>.empty(),
-    );
+    when(
+      () => notes.watchNote(any()),
+    ).thenAnswer((_) => const Stream<Note?>.empty());
     when(() => tags.watchTags()).thenAnswer((_) => Stream.value(const <Tag>[]));
-    when(() => attachments.watchAttachments(any())).thenAnswer(
-      (_) => Stream.value(const []),
-    );
+    when(
+      () => attachments.watchAttachments(any()),
+    ).thenAnswer((_) => Stream.value(const []));
     when(() => prefs.getSortChecklistItems()).thenAnswer((_) async => true);
     when(() => prefs.getExactAlarmsOffered()).thenAnswer((_) async => true);
     when(() => prefs.getNotificationsAsked()).thenAnswer((_) async => false);
@@ -119,7 +119,9 @@ void main() {
     final note = journalNote();
     await openScreen(tester, note: note);
 
-    final editor = tester.state<RichTextEditorState>(find.byType(RichTextEditor));
+    final editor = tester.state<RichTextEditorState>(
+      find.byType(RichTextEditor),
+    );
     final plain = editor.controller.document.toPlainText();
     expect(plain, isNot(contains('mood:')));
     expect(plain, contains('AM'));
@@ -188,8 +190,8 @@ void main() {
     // Let the auto-save flush the metadata into the stored content.
     await tester.pump(const Duration(seconds: 3));
     await tester.pump();
-    final saved = verify(() => notes.updateNote(captureAny())).captured.last
-        as Note;
+    final saved =
+        verify(() => notes.updateNote(captureAny())).captured.last as Note;
     expect(saved.content, contains('mood: happy'));
     expect(saved.content, contains('date: 2026-11-12'));
 

@@ -160,7 +160,9 @@ void main() {
     );
     sorter.sortAfterToggle(c1);
 
-    final sunk = parseDocumentLines(controller.document)[indexByText(controller, 'c1')];
+    final sunk = parseDocumentLines(
+      controller.document,
+    )[indexByText(controller, 'c1')];
     expect(sunk.indent, 0, reason: 'sunk to the checked section root');
     expect(sunk.anchorHome, isNotNull);
 
@@ -174,14 +176,11 @@ void main() {
     );
     sorter.sortAfterToggle(c1);
 
-    expect(
-      nestedLinesOf(controller),
-      [
-        ('p', 'unchecked', 0),
-        ('c2', 'unchecked', 1),
-        ('c1', 'unchecked', 1),
-      ],
-    );
+    expect(nestedLinesOf(controller), [
+      ('p', 'unchecked', 0),
+      ('c2', 'unchecked', 1),
+      ('c1', 'unchecked', 1),
+    ]);
   });
 
   testWidgets('checking an item moves it to the bottom of its group', (

@@ -86,23 +86,26 @@ void main() {
     expect(controller.search.matches, isEmpty);
   });
 
-  test('a document change keeps the active match inside the new list', () async {
-    var text = 'tram tram tram';
-    final controller = NoteSearchController(
-      textOf: () => text,
-      debounce: Duration.zero,
-    );
-    addTearDown(controller.dispose);
-    controller.setQuery('tram');
-    await Future<void>.delayed(Duration.zero);
-    controller.next();
-    controller.next();
-    expect(controller.search.active, 2);
+  test(
+    'a document change keeps the active match inside the new list',
+    () async {
+      var text = 'tram tram tram';
+      final controller = NoteSearchController(
+        textOf: () => text,
+        debounce: Duration.zero,
+      );
+      addTearDown(controller.dispose);
+      controller.setQuery('tram');
+      await Future<void>.delayed(Duration.zero);
+      controller.next();
+      controller.next();
+      expect(controller.search.active, 2);
 
-    text = 'tram';
-    controller.refresh(text);
+      text = 'tram';
+      controller.refresh(text);
 
-    expect(controller.search.matches, hasLength(1));
-    expect(controller.search.active, 0);
-  });
+      expect(controller.search.matches, hasLength(1));
+      expect(controller.search.active, 0);
+    },
+  );
 }

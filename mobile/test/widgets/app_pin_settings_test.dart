@@ -31,10 +31,7 @@ Future<ProviderContainer> _pumpSettings(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: MaterialApp(
-        theme: AppTheme.light(),
-        home: const SettingsScreen(),
-      ),
+      child: MaterialApp(theme: AppTheme.light(), home: const SettingsScreen()),
     ),
   );
   await tester.pumpAndSettle();
@@ -91,9 +88,7 @@ void main() {
   });
 
   testWidgets('turning the app lock off asks for the PIN', (tester) async {
-    final preferences = FakePinPreferences(
-      record: recordFor('1234'),
-    );
+    final preferences = FakePinPreferences(record: recordFor('1234'));
     final container = await _pumpSettings(
       tester,
       preferences: preferences,
@@ -140,9 +135,7 @@ void main() {
   testWidgets('changing the PIN asks for the current one, then the new twice', (
     tester,
   ) async {
-    final preferences = FakePinPreferences(
-      record: recordFor('1234'),
-    );
+    final preferences = FakePinPreferences(record: recordFor('1234'));
     await _pumpSettings(tester, preferences: preferences, isLocked: true);
 
     await tester.tap(find.text('Change PIN'));

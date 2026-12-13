@@ -92,10 +92,9 @@ VisibleNotes visibleNotes(Ref ref) {
       searchText.of(note).contains(words);
   final comparator = noteComparator(options);
   // In the notes folder the journal entries can be hidden from the list.
-  final journalTagId =
-      folder == NoteFolder.notes && options.hideJournal
-          ? ref.watch(journalTagProvider)?.id
-          : null;
+  final journalTagId = folder == NoteFolder.notes && options.hideJournal
+      ? ref.watch(journalTagProvider)?.id
+      : null;
   bool journalHidden(Note note) =>
       journalTagId != null && note.tagIds.contains(journalTagId);
   final visible = [
@@ -121,7 +120,8 @@ VisibleNotes visibleNotes(Ref ref) {
   final archivedSource = ref.watch(archivedNotesProvider);
   final archived = [
     for (final note in archivedSource.value ?? const <Note>[])
-      if ((tagId == null || note.tagIds.contains(tagId)) && matches(note) &&
+      if ((tagId == null || note.tagIds.contains(tagId)) &&
+          matches(note) &&
           !journalHidden(note))
         note,
   ]..sort(comparator);

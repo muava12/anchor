@@ -116,7 +116,9 @@ class AppDatabase extends _$AppDatabase {
         );
       }
       if (from < 12) {
-        final cols = await customSelect('PRAGMA table_info(note_attachments)').get();
+        final cols = await customSelect(
+          'PRAGMA table_info(note_attachments)',
+        ).get();
         final names = cols.map((r) => r.read<String>('name')).toSet();
         if (!names.contains('compression_status')) {
           await customStatement(

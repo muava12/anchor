@@ -43,8 +43,7 @@ ReminderAction? routeNotificationResponse(NotificationResponse response) {
 }
 
 void _deliverAction(ReminderAction action) {
-  if (reminderActionPresses.isClosed ||
-        reminderActionPresses.hasListener) {
+  if (reminderActionPresses.isClosed || reminderActionPresses.hasListener) {
     reminderActionPresses.add(action);
   } else {
     _pendingReminderActions.add(action);
@@ -67,7 +66,9 @@ Future<ReminderAction?> drainNativePendingAction() async {
   if (!Platform.isAndroid) return null;
   try {
     const channel = MethodChannel('moek.anchor.notex/reminder_actions');
-    final result = await channel.invokeMethod<Map<Object?, Object?>>('drainPending');
+    final result = await channel.invokeMethod<Map<Object?, Object?>>(
+      'drainPending',
+    );
     if (result == null) return null;
     final noteId = result['noteId'] as String? ?? '';
     final type = result['type'] as String? ?? '';
@@ -101,8 +102,9 @@ Future<NativeLaunchExtras?> drainNativeLaunchExtras() async {
   if (!Platform.isAndroid) return null;
   try {
     const channel = MethodChannel('moek.anchor.notex/launch_extras');
-    final result =
-        await channel.invokeMethod<Map<Object?, Object?>>('drainLaunchExtras');
+    final result = await channel.invokeMethod<Map<Object?, Object?>>(
+      'drainLaunchExtras',
+    );
     if (result == null) return null;
     final snooze = result['snoozeNoteId'] as String?;
     final open = result['openNoteId'] as String?;

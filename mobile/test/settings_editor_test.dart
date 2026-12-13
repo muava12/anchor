@@ -269,10 +269,7 @@ void main() {
     expect(styleOf(tester, preview).fontFamily, AppTypography.mono);
     expect(styleOf(tester, preview).fontSize, closeTo(grown, 0.001));
     await tester.pumpAndSettle();
-    expect(
-      styleOf(tester, preview).fontSize,
-      closeTo(grown * 0.9, 0.001),
-    );
+    expect(styleOf(tester, preview).fontSize, closeTo(grown * 0.9, 0.001));
   });
 
   testWidgets('with reduced motion the preview changes size at once', (
