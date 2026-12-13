@@ -4126,11 +4126,17 @@ abstract class AppLocalizations {
   /// **'Take photo'**
   String get addTakePhoto;
 
-  /// Option that picks a photo from the phone’s photo library to add to the note.
+  /// Option that opens the phone’s photo library to pick one or more photos for the note.
   ///
   /// In en, this message translates to:
-  /// **'Choose photo'**
-  String get addChoosePhoto;
+  /// **'Add photos'**
+  String get addAddPhotos;
+
+  /// Toast after several photos land on the note at once
+  ///
+  /// In en, this message translates to:
+  /// **'{count} photos added'**
+  String photosAdded(int count);
 
   /// Option that starts recording a voice note.
   ///

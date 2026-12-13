@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:record/record.dart';
 
 class _FakeRecorder extends Fake implements RecordPlatform {
@@ -53,6 +55,8 @@ class _FakeRecorder extends Fake implements RecordPlatform {
   @override
   Future<void> dispose(String recorderId) async {}
 }
+
+class _FakePicker extends Mock implements ImagePicker {}
 
 class _FakeCompressor implements ImageCompressor {
   @override
@@ -127,8 +131,64 @@ void main() {
     await waitFor(tester, () => added != null);
 
     expect(recorder.isOn, isFalse);
-    final file = (added! as AddSheetFile).file;
+    final file = (added! as AddSheetFiles).files.single;
     expect(file.path, recorder.path);
     expect(File(file.path).existsSync(), isTrue);
+  });
+
+  testWidgets('the gallery hands back every photo picked at once', (
+    tester,
+  ) async {
+    final temp = Directory.systemTemp.createTempSync('anchor-photos');
+    addTearDown(() => temp.deleteSync(recursive: true));
+    File('${temp.path}/one.jpg')
+      ..writeAsBytesSync([0xFF, 0xD8, 0xFF, 0x00])
+      ..createSync(recursive: true);
+    File('${temp.path}/two.png')
+      ..writeAsBytesSync([0x89, 0x50, 0x4E, 0x47, 0x00])
+      ..createSync(recursive: true);
+    // The sheet builds its recorder as soon as it opens.
+    final platform = RecordPlatform.instance;
+    RecordPlatform.instance = _FakeRecorder();
+    addTearDown(() => RecordPlatform.instance = platform);
+    final picker = _FakePicker();
+    when(() => picker.pickMultiImage()).thenAnswer(
+      (_) async => [
+        XFile('${temp.path}/one.jpg'),
+        XFile('${temp.path}/two.png'),
+      ],
+    );
+
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    AddSheetOutcome? added;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          imageCompressorProvider.overrideWithValue(_FakeCompressor()),
+          imagePickerProvider.overrideWithValue(picker),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async => added = await showAddSheet(context),
+              child: const Text('Add'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Add photos'));
+    // Real file reads need the async zone, the way the recorder test runs.
+    await waitFor(tester, () => added != null);
+
+    final files = (added! as AddSheetFiles).files;
+    expect(files.map((file) => file.name), ['one.jpg', 'two.png']);
+    expect(files.map((file) => file.mime), ['image/jpeg', 'image/png']);
   });
 }

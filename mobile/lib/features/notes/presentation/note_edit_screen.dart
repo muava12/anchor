@@ -554,31 +554,26 @@ class _NoteEditScreenState extends ConsumerState<NoteEditScreen>
       await _toggleRecording();
       return;
     }
-    final file = (outcome as AddSheetFile).file;
-    final kind = AttachmentKind.of(mimeType: file.mime, filename: file.name);
+    final files = (outcome as AddSheetFiles).files;
     final l10n = context.l10n;
     final attachments = ref.read(noteAttachmentsRepositoryProvider);
-    try {
-      await attachments.checkSize(file.path);
-      final id = _draft.noteId ?? await _draft.createNote();
-      await attachments.addAttachment(id, file.path, file.mime, file.name);
-      if (!mounted) return;
-      final online = ref.read(isOnlineProvider);
-      AppSnackbar.show(
-        context,
-        attachmentAddedLabel(kind, l10n, isOnline: online),
-        kind: SnackbarKind.success,
-      );
-    } on AttachmentTooBigException {
-      if (mounted) {
+    var added = 0;
+    for (final file in files) {
+      final kind = AttachmentKind.of(mimeType: file.mime, filename: file.name);
+      try {
+        await attachments.checkSize(file.path);
+        final id = _draft.noteId ?? await _draft.createNote();
+        await attachments.addAttachment(id, file.path, file.mime, file.name);
+        added++;
+      } on AttachmentTooBigException {
+        if (!mounted) return;
         AppSnackbar.show(
           context,
           l10n.attachmentTooBig,
           kind: SnackbarKind.error,
         );
-      }
-    } catch (_) {
-      if (mounted) {
+      } catch (_) {
+        if (!mounted) return;
         AppSnackbar.show(
           context,
           attachmentAddFailedLabel(kind, l10n),
@@ -586,6 +581,19 @@ class _NoteEditScreenState extends ConsumerState<NoteEditScreen>
         );
       }
     }
+    if (!mounted || added == 0) return;
+    // One photo keeps the wording the person already knows; several say how
+    // many landed, instead of one toast per photo.
+    final single = files.length == 1 ? files.first : null;
+    final online = ref.read(isOnlineProvider);
+    final label = single == null
+        ? l10n.photosAdded(added)
+        : attachmentAddedLabel(
+            AttachmentKind.of(mimeType: single.mime, filename: single.name),
+            l10n,
+            isOnline: online,
+          );
+    AppSnackbar.show(context, label, kind: SnackbarKind.success);
   }
 
   /// Picks up a recording that is already running, and attaches one that ended
