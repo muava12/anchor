@@ -69,6 +69,10 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
   mcpproxy `doop:*` tools; frames `nx07-wSkMw` reminder, `Wn02ojCMhA` snooze,
   `7zq4fCi8lr` thumbnail knob; style guide `anchor-shadow-motion`), then code
   against it.
+- **Reminder/lock diagnostics**: `tools/reminder-diagnose.sh [serial]` over adb
+  prints the permission grants (notifications, exact alarm, overlay,
+  full-screen intent), DND, the reminders channel importance, the active
+  cards and the armed alarms, with a verdict per line.
 - **Releases**: branch → PR → merge into `fork/main` → tag `vX.Y.Z` →
   `release.yml` (signed via the `ANDROID_KEYSTORE_BASE64` keystore,
   package `moek.anchor.notex`). On-demand test APKs: the `build-test-apk.yml`
