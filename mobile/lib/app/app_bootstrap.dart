@@ -16,6 +16,7 @@ class AppBootstrap {
     this.appLockEnabled = false,
     this.lockGraceMinutes = 5,
     this.unlockMethod = AppUnlockMethod.biometric,
+    this.coverWasUp = false,
     this.lastUsedAt,
     this.motionSpeed = MotionSpeed.slow,
     this.editorPreferences = const EditorPreferences(),
@@ -30,6 +31,9 @@ class AppBootstrap {
   final bool appLockEnabled;
   final int lockGraceMinutes;
   final AppUnlockMethod unlockMethod;
+
+  /// The cover was up the last time the app left the screen.
+  final bool coverWasUp;
   final DateTime? lastUsedAt;
   final MotionSpeed motionSpeed;
   final EditorPreferences editorPreferences;
