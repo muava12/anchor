@@ -8,7 +8,6 @@ import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 
 class _FakePhotoCache extends Fake implements BaseCacheManager {
   int emptied = 0;

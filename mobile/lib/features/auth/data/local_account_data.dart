@@ -40,6 +40,10 @@ class LocalAccountData {
   /// Never throws.
   Future<void> remove() async {
     final noteIds = _noteIds;
+    // Read the cache once, at the start. The removal runs through several
+    // awaits, and the cache manager is a process-wide singleton another screen
+    // can swap while this one is still working through its steps.
+    final photoCache = CachedNetworkImageProvider.defaultCacheManager;
     final steps = [
       noteIds != null,
       await _attempt('attachments', () async {
@@ -54,10 +58,7 @@ class LocalAccountData {
       await _attempt('pending shares', () async {
         await (await ShareInbox.find())?.removeEntriesOf(_userId);
       }),
-      await _attempt(
-        'profile photos',
-        CachedNetworkImageProvider.defaultCacheManager.emptyCache,
-      ),
+      await _attempt('profile photos', photoCache.emptyCache),
     ];
     if (steps.every((isDone) => isDone)) await AppLogger.instance.clear();
   }
