@@ -119,10 +119,12 @@ jobs:
         run: pnpm test
 
   mobile-lint:
-    # Flutter runs on a GitHub-hosted runner so the job does not depend on a
-    # self-hosted runner having the SDK on its PATH. The arm64 self-hosted
-    # label is not present, so the job uses the same action as mobile-android.
-    runs-on: ubuntu-latest
+    # box-03 is the self-hosted runner that carries Flutter: 4 cores of our own
+    # instead of a hosted runner's shared quota, which is what this job needs.
+    # It comes up through `actions/checkout` + `subosito/flutter-action`, the
+    # same way as the hosted job, so nothing here depends on what the machine
+    # already installed.
+    runs-on: [self-hosted, Linux, X64, flutter]
     defaults:
       run:
         working-directory: mobile
