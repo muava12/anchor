@@ -1295,6 +1295,13 @@ abstract class AppLocalizations {
   /// **'Use PIN'**
   String get appPinUsePin;
 
+  /// Button under the PIN pad on the cover that hands the person back to the
+  /// device's fingerprint prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Use fingerprint'**
+  String get appPinUseFingerprint;
+
   /// Heading of the PIN pad that unlocks the app.
   ///
   /// In en, this message translates to:
@@ -1306,6 +1313,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlock with your 4-digit Anchor PIN.'**
   String get appPinSubtitle;
+
+  /// Shown on the PIN pad at once, while the typed PIN is checked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get appPinChecking;
 
   /// Sheet title for making the app PIN.
   ///
