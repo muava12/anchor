@@ -191,4 +191,22 @@ void main() {
     expect(files.map((file) => file.name), ['one.jpg', 'two.png']);
     expect(files.map((file) => file.mime), ['image/jpeg', 'image/png']);
   });
+
+  test('the files of a pick nobody took are deleted', () async {
+    final temp = Directory.systemTemp.createTempSync('anchor-discard');
+    addTearDown(() => temp.deleteSync(recursive: true));
+    final one = File('${temp.path}/one.jpg')..writeAsBytesSync([1]);
+    final two = File('${temp.path}/two.jpg')..writeAsBytesSync([2]);
+    final kept = File('${temp.path}/kept.jpg')..writeAsBytesSync([3]);
+
+    await discardProduced([
+      one.path,
+      two.path,
+      '${temp.path}/already-gone.jpg',
+    ]);
+
+    expect(one.existsSync(), isFalse);
+    expect(two.existsSync(), isFalse);
+    expect(kept.existsSync(), isTrue, reason: 'a file nobody listed stays');
+  });
 }

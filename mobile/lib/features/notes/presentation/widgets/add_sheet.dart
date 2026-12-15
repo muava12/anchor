@@ -54,6 +54,19 @@ class AddSheetRecord extends AddSheetOutcome {
   const AddSheetRecord();
 }
 
+/// Deletes the temp files a pick produced when nobody took them: the sheet was
+/// dismissed while a compression was still running, so the editor never sees
+/// them and no other part of the app knows their paths.
+Future<void> discardProduced(List<String> paths) async {
+  for (final path in paths) {
+    try {
+      await File(path).delete();
+    } catch (_) {
+      // Already gone, or the picker owns it: nothing to clean.
+    }
+  }
+}
+
 /// The plugin's picker, behind a provider so a test can stand in for it.
 final imagePickerProvider = Provider<ImagePicker>((ref) => ImagePicker());
 
@@ -132,43 +145,58 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
     if (picked.isEmpty || !mounted) return;
 
     final files = <AddedFile>[];
+    // Every path this pick writes: the compressed output, or the original when
+    // compression fails. They are temp files nobody owns until the editor takes
+    // them, so a sheet dismissed mid-compression must not leave them behind.
+    final produced = <String>[];
+    var handedOver = false;
     var rejected = 0;
-    for (final image in picked) {
-      final photo = await PhotoFiles.uploadable(image.path);
-      if (!mounted) return;
-      if (photo == null) {
-        rejected++;
-        continue;
+    try {
+      for (final image in picked) {
+        final photo = await PhotoFiles.uploadable(image.path);
+        if (!mounted) return;
+        if (photo == null) {
+          rejected++;
+          continue;
+        }
+        // Compress before returning. Fall back to the original on failure.
+        var finalPath = photo.path;
+        var finalMime = photo.mime;
+        try {
+          final result = await ref
+              .read(imageCompressorProvider)
+              .compress(SourceImage(path: photo.path, mime: photo.mime));
+          finalPath = result.path;
+          finalMime = result.mime;
+        } catch (_) {
+          // Keep the original if compression fails.
+        }
+        produced.add(finalPath);
+        files.add((
+          path: finalPath,
+          mime: finalMime,
+          name: path.basename(finalPath),
+        ));
       }
-      // Compress before returning. Fall back to the original on failure.
-      var finalPath = photo.path;
-      var finalMime = photo.mime;
-      try {
-        final result = await ref
-            .read(imageCompressorProvider)
-            .compress(SourceImage(path: photo.path, mime: photo.mime));
-        finalPath = result.path;
-        finalMime = result.mime;
-      } catch (_) {
-        // Keep the original if compression fails.
-      }
-      files.add((
-        path: finalPath,
-        mime: finalMime,
-        name: path.basename(finalPath),
-      ));
-    }
 
-    if (!mounted) return;
-    if (rejected > 0) {
-      AppSnackbar.show(
-        context,
-        context.l10n.addPhotoUnsupported,
-        kind: SnackbarKind.error,
-      );
+      // The sheet can be dismissed while a compression is still running; the
+      // state stays mounted through the pop animation, so `mounted` alone is
+      // not enough. A route that is no longer current means the pick is
+      // orphaned and its files go with the finally below.
+      if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
+      if (rejected > 0) {
+        AppSnackbar.show(
+          context,
+          context.l10n.addPhotoUnsupported,
+          kind: SnackbarKind.error,
+        );
+      }
+      if (files.isEmpty) return;
+      Navigator.of(context).pop<AddSheetOutcome>(AddSheetFiles(files));
+      handedOver = true;
+    } finally {
+      if (!handedOver) await discardProduced(produced);
     }
-    if (files.isEmpty) return;
-    Navigator.of(context).pop<AddSheetOutcome>(AddSheetFiles(files));
   }
 
   Future<void> _pickAudio() async {
