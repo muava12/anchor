@@ -286,10 +286,7 @@ class PreferencesRepository {
   }
 
   Future<void> setCoverWasUp(bool wasUp) async {
-    await _storage.write(
-      key: StorageKeys.coverWasUp,
-      value: wasUp.toString(),
-    );
+    await _storage.write(key: StorageKeys.coverWasUp, value: wasUp.toString());
   }
 
   Future<DateTime?> getLastUsedAt() async {
