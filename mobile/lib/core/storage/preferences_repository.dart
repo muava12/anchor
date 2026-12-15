@@ -280,6 +280,15 @@ class PreferencesRepository {
     );
   }
 
+  Future<bool> getCoverWasUp() async {
+    final value = await _storage.read(key: StorageKeys.coverWasUp);
+    return value == 'true';
+  }
+
+  Future<void> setCoverWasUp(bool wasUp) async {
+    await _storage.write(key: StorageKeys.coverWasUp, value: wasUp.toString());
+  }
+
   Future<DateTime?> getLastUsedAt() async {
     final value = await _storage.read(key: StorageKeys.lastUsedAt);
     final millis = int.tryParse(value ?? '');

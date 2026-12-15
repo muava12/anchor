@@ -27,6 +27,10 @@ class FakePinPreferences extends Mock implements PreferencesRepository {
     when(() => setAppLockEnabled(any())).thenAnswer((_) async {});
     when(() => setLastUsedAt(captureAny())).thenAnswer((_) async {});
     when(() => getUnlockMethod()).thenAnswer((_) async => unlockMethod);
+    when(getCoverWasUp).thenAnswer((_) async => coverWasUp);
+    when(() => setCoverWasUp(captureAny())).thenAnswer((invocation) async {
+      coverWasUp = invocation.positionalArguments.first as bool;
+    });
     when(() => setUnlockMethod(captureAny())).thenAnswer((invocation) async {
       unlockMethod = invocation.positionalArguments.first as AppUnlockMethod;
     });
@@ -50,6 +54,9 @@ class FakePinPreferences extends Mock implements PreferencesRepository {
 
   /// How the lock asks the person in, as the last write left it.
   AppUnlockMethod unlockMethod = AppUnlockMethod.biometric;
+
+  /// Whether the cover was up when the app last left, as the lock wrote it.
+  bool coverWasUp = false;
 
   AppPinAttempts attempts;
 }

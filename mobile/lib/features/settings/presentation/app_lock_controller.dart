@@ -212,12 +212,27 @@ class AppLockController extends _$AppLockController {
   void lock() {
     if (!ref.read(appLockEnabledProvider) || _asking) return;
     state = true;
+    unawaited(_rememberCover(true));
   }
 
   /// Clears the cover without asking the device. Used on a return inside the
   /// grace window.
   void uncover() {
     state = false;
+    unawaited(_rememberCover(false));
+  }
+
+  /// Records whether the cover is up, so a cold start knows a way in was never
+  /// answered and the grace window cannot open it.
+  Future<void> _rememberCover(bool up) async {
+    try {
+      await ref.read(preferencesRepositoryProvider).setCoverWasUp(up);
+    } catch (error) {
+      AppLogger.instance.warn(
+        LogTags.auth,
+        'Could not save the cover state: $error',
+      );
+    }
   }
 
   /// True when the last use is inside the grace window, so a quick return does
@@ -282,6 +297,7 @@ class AppLockController extends _$AppLockController {
     final now = DateTime.now();
     lastUsedAt = now;
     state = false;
+    unawaited(_rememberCover(false));
     try {
       await ref.read(preferencesRepositoryProvider).setLastUsedAt(now);
     } catch (error) {

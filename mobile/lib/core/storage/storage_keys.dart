@@ -28,6 +28,7 @@ class StorageKeys {
   static const lockGraceMinutes = 'security_lock_grace_minutes';
   static const unlockMethod = 'security_unlock_method';
   static const lastUsedAt = 'security_last_used_at';
+  static const coverWasUp = 'security_cover_was_up';
   static const appPin = 'security_app_pin';
   static const appPinAttempts = 'security_app_pin_attempts';
   static const motionSpeed = 'motion_speed';

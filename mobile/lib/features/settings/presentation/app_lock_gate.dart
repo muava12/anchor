@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../app/app_bootstrap.dart';
 import '../../../core/theme/context_extensions.dart';
 import '../../../core/theme/tokens/anchor_tokens.dart';
 import '../../../core/widgets/anchor_dialog.dart';
@@ -49,6 +50,12 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   /// The message under the cover or the pad, set by the last device answer.
   AppLockProblem? _problem;
 
+  /// Whether the cover was up as the app left the screen. The grace window
+  /// skips the device prompt for a session the person had already opened; it
+  /// must never open a cover that was still up, or pressing Back on the pad
+  /// would show the notes on the next return.
+  bool _coveredOnLeave = false;
+
   /// The way the cover asks: the device first only when the person chose it
   /// and the device can actually answer.
   _LockStep _initialStep() {
@@ -64,6 +71,9 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   void initState() {
     super.initState();
     _step = _initialStep();
+    // A cold start reads the last leave: if the cover was up, the grace window
+    // must not open it.
+    _coveredOnLeave = ref.read(appBootstrapProvider).coverWasUp;
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _handleForeground();
@@ -91,8 +101,10 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     switch (state) {
       case AppLifecycleState.paused:
         // Leaving the screen is also a use of the app, so the grace window
-        // starts here.
+        // starts here. Read the cover before locking: `lock()` raises it, and
+        // this keeps the answer for the way back in.
         final controller = ref.read(appLockControllerProvider.notifier);
+        _coveredOnLeave = ref.read(appLockControllerProvider);
         unawaited(controller.markUsed(DateTime.now()));
         controller.lock();
       case AppLifecycleState.hidden:
@@ -110,7 +122,11 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     if (!ref.read(appLockEnabledProvider)) return;
     if (!ref.read(appLockControllerProvider)) return;
     final controller = ref.read(appLockControllerProvider.notifier);
-    if (controller.isWithinGrace(DateTime.now())) {
+    final covered = _coveredOnLeave;
+    _coveredOnLeave = false;
+    // The grace only skips the prompt for a session that was open when the
+    // app left. If the cover was up, the way in was never answered.
+    if (!covered && controller.isWithinGrace(DateTime.now())) {
       controller.uncover();
       return;
     }

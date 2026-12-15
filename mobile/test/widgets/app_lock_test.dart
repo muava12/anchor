@@ -62,10 +62,12 @@ AppBootstrap _bootstrap({
   DateTime? lastUsedAt,
   int graceMinutes = 5,
   AppUnlockMethod unlockMethod = AppUnlockMethod.biometric,
+  bool coverWasUp = false,
 }) => AppBootstrap(
   appLockEnabled: isLocked,
   lockGraceMinutes: graceMinutes,
   unlockMethod: unlockMethod,
+  coverWasUp: coverWasUp,
   lastUsedAt: lastUsedAt,
   userId: 'user-1',
 );
@@ -77,6 +79,7 @@ ProviderContainer _container({
   int graceMinutes = 5,
   AppUnlockMethod unlockMethod = AppUnlockMethod.biometric,
   bool biometrics = true,
+  bool coverWasUp = false,
 }) {
   final preferences = FakePinPreferences();
   final container = ProviderContainer(
@@ -87,6 +90,7 @@ ProviderContainer _container({
           lastUsedAt: lastUsedAt,
           graceMinutes: graceMinutes,
           unlockMethod: unlockMethod,
+          coverWasUp: coverWasUp,
         ),
       ),
       biometricsAvailableProvider.overrideWith(
@@ -108,6 +112,7 @@ Future<_FakeAuthenticator> _pump(
   int graceMinutes = 5,
   AppUnlockMethod unlockMethod = AppUnlockMethod.biometric,
   bool biometrics = true,
+  bool coverWasUp = false,
 }) async {
   final auth = authenticator ?? _FakeAuthenticator();
   final container = _container(
@@ -117,6 +122,7 @@ Future<_FakeAuthenticator> _pump(
     graceMinutes: graceMinutes,
     unlockMethod: unlockMethod,
     biometrics: biometrics,
+    coverWasUp: coverWasUp,
   );
 
   await tester.pumpWidget(
@@ -190,6 +196,33 @@ void main() {
 
     expect(find.byType(AppLockScreen), findsOneWidget);
     expect(find.text('The device did not unlock. Try again.'), findsOneWidget);
+  });
+
+  testWidgets('a return while the pad is up never uncovers the notes', (
+    tester,
+  ) async {
+    // The device prompt answers "Use PIN", so the pad is what guards the app.
+    final auth = await _pump(
+      tester,
+      isLocked: true,
+      authenticator: _FakeAuthenticator(outcome: DeviceAuthOutcome.dismissed),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(AppPinScreen), findsOneWidget);
+
+    // The person presses Back: the app goes to the launcher, then comes
+    // straight back, well inside the five minute grace.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byType(AppPinScreen),
+      findsOneWidget,
+      reason: 'the pad was never answered, so the cover must stay',
+    );
+    expect(auth.calls, 1);
   });
 
   test('the chosen way in is kept on the device', () async {
@@ -467,6 +500,27 @@ void main() {
     expect(auth.calls, 0, reason: 'the persisted grace must skip the prompt');
     expect(find.text('a note about the harbour'), findsOneWidget);
     expect(find.byType(AppLockScreen), findsNothing);
+  });
+
+  testWidgets('a cold start never opens a cover that was already up', (
+    tester,
+  ) async {
+    // The person left with the pad up, inside the grace, and the process died.
+    final auth = await _pump(
+      tester,
+      isLocked: true,
+      authenticator: _FakeAuthenticator(holds: true),
+      lastUsedAt: DateTime.now().subtract(const Duration(minutes: 1)),
+      coverWasUp: true,
+    );
+    await tester.pump();
+
+    expect(find.byType(AppLockScreen), findsOneWidget);
+    expect(
+      auth.calls,
+      1,
+      reason: 'a cover that was never answered must ask again',
+    );
   });
 
   testWidgets('a cold start outside the persisted grace prompts', (
