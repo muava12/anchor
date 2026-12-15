@@ -174,6 +174,16 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     });
   }
 
+  /// The person chose the PIN by mistake, so the pad hands them back to the
+  /// device's own prompt: the same ask the cover makes on its own.
+  void _useDevice() {
+    setState(() {
+      _step = _LockStep.device;
+      _problem = null;
+    });
+    unawaited(_askDevice());
+  }
+
   /// The PIN pad accepted the PIN, so the notes show, exactly as after the
   /// device let the person in.
   Future<void> _acceptPin() async {
@@ -212,6 +222,12 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     final isLocked =
         ref.watch(appLockEnabledProvider) &&
         ref.watch(appLockControllerProvider);
+    // The pad is only an alternative when the device prompt is the way in the
+    // person chose, and the device can answer at all.
+    final canUseDevice =
+        ref.watch(appUnlockMethodSettingProvider) ==
+            AppUnlockMethod.biometric &&
+        ref.watch(biometricsAvailableProvider);
     return Stack(
       children: [
         ExcludeSemantics(
@@ -229,6 +245,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
               _LockStep.pin => AppPinScreen(
                 onUnlocked: _acceptPin,
                 onForgotPin: _turnOffLock,
+                onUseDevice: canUseDevice ? _useDevice : null,
               ),
             },
           ),

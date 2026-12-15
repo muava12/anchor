@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,10 +26,15 @@ class AppPinScreen extends ConsumerWidget {
     super.key,
     required this.onUnlocked,
     required this.onForgotPin,
+    this.onUseDevice,
   });
 
   final Future<void> Function() onUnlocked;
   final VoidCallback onForgotPin;
+
+  /// Hands the person back to the device's own prompt. Null when the device is
+  /// not a way in, so the pad offers no control for it.
+  final VoidCallback? onUseDevice;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -51,6 +57,7 @@ class AppPinScreen extends ConsumerWidget {
                   title: l10n.appPinTitle,
                   subtitle: l10n.appPinSubtitle,
                   onAccepted: onUnlocked,
+                  onUseDevice: onUseDevice,
                   footer: Pressable(
                     style: PressStyle.plain,
                     semanticLabel: l10n.appPinForgot,
@@ -87,6 +94,7 @@ class AppPinPad extends ConsumerStatefulWidget {
     this.title,
     this.subtitle,
     this.footer,
+    this.onUseDevice,
   });
 
   /// The right PIN was typed.
@@ -95,6 +103,11 @@ class AppPinPad extends ConsumerStatefulWidget {
   final String? title;
   final String? subtitle;
   final Widget? footer;
+
+  /// Hands the person back to the device's own prompt, under the keys. Null
+  /// when the device is no way in, as on the settings sheets, which have no
+  /// fingerprint to offer.
+  final VoidCallback? onUseDevice;
 
   @override
   ConsumerState<AppPinPad> createState() => _AppPinPadState();
@@ -171,7 +184,8 @@ class _AppPinPadState extends ConsumerState<AppPinPad> {
     _syncTicker();
   }
 
-  /// The line under the dots: the wait, the tries left, or the subtitle.
+  /// The line under the dots: the wait, the check, the tries left, or the
+  /// subtitle.
   String? _status(BuildContext context, AppPinAttempts attempts) {
     final l10n = context.l10n;
     final wait = attempts.waitAt(DateTime.now());
@@ -179,6 +193,9 @@ class _AppPinPadState extends ConsumerState<AppPinPad> {
       final seconds = (wait.inMilliseconds / 1000).ceil().clamp(1, 3600);
       return l10n.appPinLockedOut(seconds);
     }
+    // The check is slow on purpose, so the pad says it is working at once
+    // rather than look frozen behind the last digit.
+    if (_isChecking) return l10n.appPinChecking;
     if (!_wasWrong) return widget.subtitle;
     return attempts.triesLeft > 0
         ? l10n.appPinWrongTriesLeft(attempts.triesLeft)
@@ -222,10 +239,19 @@ class _AppPinPadState extends ConsumerState<AppPinPad> {
         AppPinEntry(
           key: ValueKey(_entry),
           enabled: !_isLocked && !_isChecking,
+          isWrong: _wasWrong,
           onComplete: _submit,
         ),
-        if (widget.footer case final footer?) ...[
+        if (widget.onUseDevice case final onUseDevice?) ...[
           const SizedBox(height: AnchorTokens.space16),
+          _DeviceButton(onTap: onUseDevice),
+        ],
+        if (widget.footer case final footer?) ...[
+          SizedBox(
+            height: widget.onUseDevice == null
+                ? AnchorTokens.space16
+                : AnchorTokens.space8,
+          ),
           footer,
         ],
       ],
@@ -233,9 +259,53 @@ class _AppPinPadState extends ConsumerState<AppPinPad> {
   }
 }
 
+/// The small way back to the device's own prompt, under the keys.
+class _DeviceButton extends StatelessWidget {
+  const _DeviceButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.anchor;
+    final l10n = context.l10n;
+    return Pressable(
+      style: PressStyle.plain,
+      semanticLabel: l10n.appPinUseFingerprint,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(AnchorTokens.space8),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AnchorTokens.space8,
+          children: [
+            Icon(
+              LucideIcons.fingerprint,
+              size: AnchorTokens.sizeIconSmall,
+              color: colors.appMuted,
+            ),
+            Text(
+              l10n.appPinUseFingerprint,
+              style: AppTypography.secondary.copyWith(
+                fontWeight: FontWeight.w600,
+                color: colors.appMuted,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Four dots and the keys that fill them. No system keyboard.
 class AppPinEntry extends StatefulWidget {
-  const AppPinEntry({super.key, required this.onComplete, this.enabled = true});
+  const AppPinEntry({
+    super.key,
+    required this.onComplete,
+    this.enabled = true,
+    this.isWrong = false,
+  });
 
   /// Called once four digits are typed, with the dots still full.
   ///
@@ -243,6 +313,9 @@ class AppPinEntry extends StatefulWidget {
   final void Function(AppPin pin) onComplete;
 
   final bool enabled;
+
+  /// True after a wrong PIN, so the dots nudge once.
+  final bool isWrong;
 
   @override
   State<AppPinEntry> createState() => _AppPinEntryState();
@@ -271,7 +344,7 @@ class _AppPinEntryState extends State<AppPinEntry> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        PinDots(filled: _digits.length),
+        PinDots(filled: _digits.length, isWrong: widget.isWrong),
         const SizedBox(height: AnchorTokens.space32),
         PinKeypad(
           enabled: widget.enabled,
@@ -284,15 +357,67 @@ class _AppPinEntryState extends State<AppPinEntry> {
 }
 
 /// Four dots, filled from the left as digits are typed.
-class PinDots extends StatelessWidget {
-  const PinDots({super.key, required this.filled});
+class PinDots extends StatefulWidget {
+  const PinDots({super.key, required this.filled, this.isWrong = false});
 
   final int filled;
+
+  /// True after a wrong PIN, so the dots nudge sideways once.
+  final bool isWrong;
+
+  @override
+  State<PinDots> createState() => _PinDotsState();
+}
+
+class _PinDotsState extends State<PinDots> with SingleTickerProviderStateMixin {
+  /// The design's nudge, not a duration of this widget's own.
+  late final AnimationController _nudge = AnimationController(
+    vsync: this,
+    duration: AnchorTokens.motionDurationNudge,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _nudgeIfWrong();
+  }
+
+  @override
+  void didUpdateWidget(PinDots oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isWrong && !oldWidget.isWrong) _nudgeIfWrong();
+  }
+
+  @override
+  void dispose() {
+    _nudge.dispose();
+    super.dispose();
+  }
+
+  /// Reduced motion comes from the inherited [MediaQuery], so the nudge waits
+  /// for the frame the dots are mounted in.
+  void _nudgeIfWrong() {
+    if (!widget.isWrong) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || context.isMotionReduced) return;
+      _nudge.forward(from: 0);
+    });
+  }
+
+  /// A damped side to side move, at its widest one spacing step out.
+  double get _shift {
+    final progress = _nudge.value;
+    if (progress <= 0 || progress >= 1) return 0;
+    const swings = 3; // off-scale: a count of swings, not a length
+    return math.sin(progress * math.pi * swings * 2) *
+        (1 - progress) *
+        AnchorTokens.space8;
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.anchor;
-    return Row(
+    final dots = Row(
       mainAxisSize: MainAxisSize.min,
       spacing: AnchorTokens.space16,
       children: [
@@ -303,14 +428,26 @@ class PinDots extends StatelessWidget {
             height: 14, // off-scale: as above
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: index < filled ? colors.appText : colors.appSubtle,
+              color: index < widget.filled ? colors.appText : colors.appSubtle,
               border: Border.all(
                 width: 1,
-                color: index < filled ? colors.appText : colors.appBorder,
+                color: index < widget.filled
+                    ? colors.appText
+                    : colors.appBorder,
               ),
             ),
           ),
       ],
+    );
+    // A system that asks for reduced motion, or the app's own Motion Off,
+    // leaves the dots where they are; the line under them still says what
+    // went wrong.
+    if (context.isMotionReduced) return dots;
+    return AnimatedBuilder(
+      animation: _nudge,
+      child: dots,
+      builder: (context, child) =>
+          Transform.translate(offset: Offset(_shift, 0), child: child),
     );
   }
 }

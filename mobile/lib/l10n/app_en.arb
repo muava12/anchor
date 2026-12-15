@@ -928,6 +928,10 @@
   "@appPinUsePin": {
     "description": "Button on the device's fingerprint sheet and on the cover that opens the app's own PIN pad."
   },
+  "appPinUseFingerprint": "Use fingerprint",
+  "@appPinUseFingerprint": {
+    "description": "Button under the PIN pad on the cover that hands the person back to the device's fingerprint prompt."
+  },
   "appPinTitle": "Enter your PIN",
   "@appPinTitle": {
     "description": "Heading of the PIN pad that unlocks the app."
@@ -935,6 +939,10 @@
   "appPinSubtitle": "Unlock with your 4-digit Anchor PIN.",
   "@appPinSubtitle": {
     "description": "Under the PIN pad heading: what the PIN does."
+  },
+  "appPinChecking": "Checking\u2026",
+  "@appPinChecking": {
+    "description": "Shown on the PIN pad at once, while the typed PIN is checked."
   },
   "appPinCreateTitle": "Create a PIN",
   "@appPinCreateTitle": {

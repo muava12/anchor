@@ -701,10 +701,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appPinUsePin => 'Use PIN';
 
   @override
+  String get appPinUseFingerprint => 'Use fingerprint';
+
+  @override
   String get appPinTitle => 'Enter your PIN';
 
   @override
   String get appPinSubtitle => 'Unlock with your 4-digit Anchor PIN.';
+
+  @override
+  String get appPinChecking => 'Checking\u2026';
 
   @override
   String get appPinCreateTitle => 'Create a PIN';
