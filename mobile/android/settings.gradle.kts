@@ -12,6 +12,10 @@ pluginManagement {
 
     repositories {
         google()
+        // Google's mirror of Maven Central. Ask it first: repo1.maven.org answers
+        // 429 Too Many Requests to CI runners often enough that a retry loop
+        // alone fails the build.
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         mavenCentral()
         gradlePluginPortal()
     }
