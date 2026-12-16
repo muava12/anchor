@@ -1,5 +1,6 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
+
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
@@ -211,6 +212,9 @@ class AppLockController extends _$AppLockController {
   /// Covers the notes again. Does nothing while the lock is off.
   void lock() {
     if (!ref.read(appLockEnabledProvider) || _asking) return;
+    // A field under the cover would keep the keyboard, and every keystroke
+    // would land in a note nobody can see.
+    FocusManager.instance.primaryFocus?.unfocus();
     state = true;
     unawaited(_rememberCover(true));
   }
