@@ -80,10 +80,15 @@ Future<_Harness> _pump(WidgetTester tester, {required int graceMinutes}) async {
         builder: (context, child) => AppLockGate(child: child!),
         home: Scaffold(
           body: Center(
-            child: Column(children: [TextField(key: editorKey, focusNode: editorFocus), TextButton(
-              onPressed: () => tapsWhileCovered++,
-              child: const Text('the journal'),
-            )]),
+            child: Column(
+              children: [
+                TextField(key: editorKey, focusNode: editorFocus),
+                TextButton(
+                  onPressed: () => tapsWhileCovered++,
+                  child: const Text('the journal'),
+                ),
+              ],
+            ),
           ),
         ),
         routes: {
