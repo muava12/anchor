@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../app/app_bootstrap.dart';
+import '../../../app/router/route_location.dart';
+import '../../../core/system/recents_screenshot.dart';
 import '../../../core/theme/context_extensions.dart';
 import '../../../core/theme/tokens/anchor_tokens.dart';
 import '../../../core/widgets/anchor_dialog.dart';
@@ -76,8 +78,21 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     _coveredOnLeave = ref.read(appBootstrapProvider).coverWasUp;
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _handleForeground();
+      if (!mounted) return;
+      _handleForeground();
+      _publishRecentsPrivacy(ref.read(routeLocationProvider));
     });
+  }
+
+  /// Tells the system whether it may keep a picture of this page. The journal
+  /// hides, an open note shows itself: the person asked for the note they are
+  /// reading to still be there in the app switcher.
+  void _publishRecentsPrivacy(String path) {
+    unawaited(
+      ref
+          .read(recentsScreenshotProvider)
+          .set(enabled: !hidesAppInRecents(path)),
+    );
   }
 
   @override
@@ -219,6 +234,9 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(routeLocationProvider, (_, next) {
+      _publishRecentsPrivacy(next);
+    });
     final isLocked =
         ref.watch(appLockEnabledProvider) &&
         ref.watch(appLockControllerProvider);

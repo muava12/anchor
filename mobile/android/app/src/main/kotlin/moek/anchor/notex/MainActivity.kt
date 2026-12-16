@@ -29,14 +29,6 @@ class MainActivity : FlutterFragmentActivity() {
         stashLaunchExtras(intent)
         super.onCreate(savedInstanceState)
         preferFastestRefreshRate()
-        // The system takes the recents screenshot as the activity stops, and the
-        // Flutter cover only paints once the pause reaches Dart. A heavy screen,
-        // like a note that is open for editing, can therefore land in the
-        // thumbnail before the cover does; the journal does not. Android 13 can
-        // skip that screenshot altogether, so no screen leaks into recents.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            setRecentsScreenshotEnabled(false)
-        }
         // Talks to the launcher, which takes a moment: not while starting up.
         Thread(::publishShortcuts).start()
     }
@@ -72,6 +64,15 @@ class MainActivity : FlutterFragmentActivity() {
         ).setMethodCallHandler { call, result ->
             when (call.method) {
                 "moveTaskToBack" -> result.success(moveTaskToBack(true))
+                // Dart decides per page: the journal keeps its picture to
+                // itself, an open note may show itself in the app switcher.
+                "setRecentsScreenshot" -> {
+                    val allowed = call.arguments as? Boolean ?: true
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        setRecentsScreenshotEnabled(allowed)
+                    }
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }

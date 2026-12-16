@@ -23,6 +23,7 @@ import '../../features/settings/presentation/settings_screen.dart';
 import '../app_bootstrap.dart';
 import '../home_screen.dart';
 import 'app_routes.dart';
+import 'route_location.dart';
 
 part 'app_router.g.dart';
 
@@ -79,7 +80,7 @@ GoRouter goRouter(Ref ref) {
     configStateNotifier.dispose();
   });
 
-  return GoRouter(
+  final router = GoRouter(
     navigatorKey: routerKey,
     initialLocation: ref.read(appBootstrapProvider).initialRoute,
     refreshListenable: listenable,
@@ -260,4 +261,13 @@ GoRouter goRouter(Ref ref) {
       return null;
     },
   );
+  // The lock gate reads this: the app switcher may keep a picture of a note,
+  // and must not keep one of the journal.
+  void publishLocation() => ref
+      .read(routeLocationProvider.notifier)
+      .set(router.routerDelegate.currentConfiguration.uri.path);
+  router.routerDelegate.addListener(publishLocation);
+  ref.onDispose(() => router.routerDelegate.removeListener(publishLocation));
+  publishLocation();
+  return router;
 }
