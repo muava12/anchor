@@ -116,15 +116,21 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     switch (state) {
       case AppLifecycleState.paused:
         // Leaving the screen is also a use of the app, so the grace window
-        // starts here. Read the cover before locking: `lock()` raises it, and
-        // this keeps the answer for the way back in.
+        // starts here. Read the cover before raising it: this keeps the answer
+        // for the way back in.
         final controller = ref.read(appLockControllerProvider.notifier);
         _coveredOnLeave = ref.read(appLockControllerProvider);
         unawaited(controller.markUsed(DateTime.now()));
-        controller.lock();
+        // A window that is still open covers nothing: raising the cover on
+        // every switch of apps made a quick trip look like an instant lock.
+        // The cover comes up on the way back, once the window has run out.
+        if (ref.read(appLockGraceMinutesProvider) <= 0) controller.lock();
       case AppLifecycleState.hidden:
-        // Covers the notes on the way out, and touches nothing else.
-        ref.read(appLockControllerProvider.notifier).lock();
+        // Covers the notes on the way out only when nothing is waiting for the
+        // way back in, and touches nothing else.
+        if (ref.read(appLockGraceMinutesProvider) <= 0) {
+          ref.read(appLockControllerProvider.notifier).lock();
+        }
       case AppLifecycleState.resumed:
         _handleForeground();
       case AppLifecycleState.inactive:
@@ -135,7 +141,6 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
 
   void _handleForeground() {
     if (!ref.read(appLockEnabledProvider)) return;
-    if (!ref.read(appLockControllerProvider)) return;
     final controller = ref.read(appLockControllerProvider.notifier);
     final covered = _coveredOnLeave;
     _coveredOnLeave = false;
@@ -145,6 +150,8 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
       controller.uncover();
       return;
     }
+    // Out of the window, so the cover comes up now, before the notes show.
+    if (!ref.read(appLockControllerProvider)) controller.lock();
     // The person chose the pad, so it stays up: asking the device on every
     // return put the system prompt back over their choice, and they had to
     // dismiss it again each time.
