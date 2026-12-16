@@ -58,7 +58,9 @@ jobs:
         run: flutter pub get
 
       # Raises the Android versionCode above the install already on the phone.
-      # The rule matches release.yml: major * 10000 + minor * 100 + patch.
+      # The rule matches release.yml: (major * 10000 + minor * 100 + patch) * 10
+      # plus 9, the number the release of that same version carries, so this APK
+      # stands above every release candidate of the cycle and below the release.
       - name: Set the app version
         run: |
           set -euo pipefail
@@ -74,7 +76,7 @@ jobs:
           PATCH="$(echo "$CORE" | cut -d. -f3)"
           MINOR="${MINOR:-0}"
           PATCH="${PATCH:-0}"
-          CODE=$(( 10#$MAJOR * 10000 + 10#$MINOR * 100 + 10#$PATCH ))
+          CODE=$(( (10#$MAJOR * 10000 + 10#$MINOR * 100 + 10#$PATCH) * 10 + 9 ))
           sed -i "s/^version:.*/version: ${CORE}+${CODE}/" pubspec.yaml
           grep '^version:' pubspec.yaml
 

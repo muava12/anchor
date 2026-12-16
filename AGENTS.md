@@ -77,6 +77,11 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
   `release.yml` (signed via the `ANDROID_KEYSTORE_BASE64` keystore,
   package `moek.anchor.notex`). On-demand test APKs: the `build-test-apk.yml`
   workflow dispatch, hosted on box-05's instabox URL.
+- **Release numbering**: one cycle pins its version. It opens with
+  `vX.Y.0-rc1` and only the rc number rises after that (`-rc2`, `-rc3`, ...),
+  until the stable `vX.Y.0`. The next cycle bumps the minor: `vX.(Y+1).0-rc1`.
+  versionCode appends the rc, so the candidates of one cycle still install
+  over each other: `0.41.0-rc2` → 41002, `0.41.0` → 41009.
 - **Fix-round records** live in `.scratch/<slug>/` (`collect.md` = items +
   root causes, `plan.md` = execution plan); round 01 is
   `.scratch/fix-round-01/`.
