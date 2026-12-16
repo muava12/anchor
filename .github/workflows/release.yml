@@ -81,17 +81,32 @@ jobs:
       # The build number after "+" becomes the Android versionCode, and Android
       # refuses to install a lower one than the phone already has. Writing the
       # tag alone left no build number, so every release shipped versionCode 1
-      # and could not install over a test APK. Derive it from the tag instead,
-      # so it rises with every release: 0.31.0 becomes 3100.
+      # and could not install over a test APK. Derive it from the tag instead.
+      #
+      # The release candidates of one cycle share their version with the
+      # release they lead to (0.41.0-rc1, -rc2, ... then 0.41.0), so the rc
+      # number has to carry the rise: the base triples, then the rc appends.
+      # 0.41.0-rc2 becomes 4100002 and 0.41.0 becomes 4100009, so the release
+      # installs over every rc before it and the next cycle starts above it.
       - name: Set the app version from the tag
         run: |
+          set -euo pipefail
           VERSION="${GITHUB_REF#refs/tags/v}"
           CORE="${VERSION%%-*}"
           MAJOR="$(echo "$CORE" | cut -d. -f1)"
           MINOR="$(echo "$CORE" | cut -d. -f2)"
           PATCH="$(echo "$CORE" | cut -d. -f3)"
           PATCH="${PATCH:-0}"
-          CODE=$(( 10#$MAJOR * 10000 + 10#$MINOR * 100 + 10#$PATCH ))
+          BASE=$(( (10#$MAJOR * 10000 + 10#$MINOR * 100 + 10#$PATCH) * 10 ))
+          case "$VERSION" in
+            *-rc*)
+              RC="$(echo "${VERSION##*-rc}" | tr -cd '0-9')"
+              CODE=$(( BASE + 10#$RC ))
+              ;;
+            *)
+              CODE=$(( BASE + 9 ))
+              ;;
+          esac
           sed -i "s/^version:.*/version: ${VERSION}+${CODE}/" pubspec.yaml
           grep '^version:' pubspec.yaml
 
