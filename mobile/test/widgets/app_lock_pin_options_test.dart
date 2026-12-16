@@ -9,6 +9,7 @@ import 'package:anchor/features/settings/presentation/app_pin_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'fake_pin_preferences.dart';
 
@@ -74,6 +75,9 @@ Future<void> _pumpGate(
   await tester.pumpAndSettle();
 }
 
+/// The fingerprint key the pad puts in the corner beside the zero.
+final fingerprintKey = find.byIcon(LucideIcons.fingerprint);
+
 void main() {
   testWidgets('the pad on the cover offers the way back to the device', (
     tester,
@@ -87,9 +91,9 @@ void main() {
     );
 
     expect(find.byType(AppPinScreen), findsOneWidget);
-    expect(find.text('Use fingerprint'), findsOneWidget);
+    expect(fingerprintKey, findsOneWidget);
 
-    await tester.tap(find.text('Use fingerprint'));
+    await tester.tap(fingerprintKey);
     await tester.pumpAndSettle();
 
     expect(authenticator.calls, 2);
@@ -109,7 +113,7 @@ void main() {
     );
 
     expect(find.byType(AppPinScreen), findsOneWidget);
-    expect(find.text('Use fingerprint'), findsNothing);
+    expect(fingerprintKey, findsNothing);
     expect(authenticator.calls, 0);
   });
 
@@ -125,7 +129,7 @@ void main() {
     );
 
     expect(find.byType(AppPinScreen), findsOneWidget);
-    expect(find.text('Use fingerprint'), findsNothing);
+    expect(fingerprintKey, findsNothing);
     expect(authenticator.calls, 0);
   });
 }

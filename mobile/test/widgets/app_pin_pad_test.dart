@@ -9,6 +9,7 @@ import 'package:anchor/features/settings/presentation/app_pin_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'fake_pin_preferences.dart';
 
@@ -81,6 +82,9 @@ double _dotsShift(WidgetTester tester) {
   return transform.transform.getTranslation().x;
 }
 
+/// The fingerprint key the pad puts in the corner beside the zero.
+final fingerprintKey = find.byIcon(LucideIcons.fingerprint);
+
 void main() {
   testWidgets('the pad says it is checking the moment the last digit lands', (
     tester,
@@ -142,7 +146,7 @@ void main() {
   ) async {
     await _pumpPad(tester, hasher: const FastPinHasher());
 
-    expect(find.text('Use fingerprint'), findsNothing);
+    expect(fingerprintKey, findsNothing);
   });
 
   testWidgets('with a way back the pad shows the control and taps it', (
@@ -155,11 +159,22 @@ void main() {
       onUseDevice: () => calls++,
     );
 
-    expect(find.text('Use fingerprint'), findsOneWidget);
+    expect(fingerprintKey, findsOneWidget);
 
-    await tester.tap(find.text('Use fingerprint'));
+    await tester.tap(fingerprintKey);
     await tester.pumpAndSettle();
 
     expect(calls, 1);
+  });
+
+  testWidgets('the way back sits in the keypad corner, beside the zero', (
+    tester,
+  ) async {
+    await _pumpPad(tester, hasher: const FastPinHasher(), onUseDevice: () {});
+
+    final key = tester.getCenter(fingerprintKey);
+    final zero = tester.getCenter(find.text('0'));
+    expect(key.dy, moreOrLessEquals(zero.dy, epsilon: 1));
+    expect(key.dx, lessThan(zero.dx));
   });
 }
