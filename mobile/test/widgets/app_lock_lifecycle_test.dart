@@ -6,6 +6,7 @@ import 'package:anchor/features/settings/presentation/app_lock_controller.dart';
 import 'package:anchor/features/settings/presentation/app_lock_gate.dart';
 import 'package:anchor/features/settings/presentation/app_pin_controller.dart';
 import 'package:anchor/features/settings/presentation/app_pin_screen.dart';
+import 'package:anchor/features/settings/presentation/lock_back_observer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,6 +41,12 @@ Future<_Harness> _pump(WidgetTester tester, {required int graceMinutes}) async {
     ],
   );
   addTearDown(container.dispose);
+  // Registered before the app builds, as the app does with its own observer.
+  final back = LockBackObserver(
+    () => container.read(appLockControllerProvider),
+  );
+  tester.binding.addObserver(back);
+  addTearDown(() => tester.binding.removeObserver(back));
   final navigatorKey = GlobalKey<NavigatorState>();
   await tester.pumpWidget(
     UncontrolledProviderScope(

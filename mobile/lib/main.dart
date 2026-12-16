@@ -10,8 +10,10 @@ import 'core/theme/app_theme.dart';
 import 'features/home_widget/data/home_widget_service.dart';
 import 'features/reminders/data/reminder_scheduler.dart';
 import 'features/reminders/presentation/reminder_tap_handler.dart';
+import 'features/settings/presentation/app_lock_controller.dart';
 import 'features/settings/presentation/app_lock_gate.dart';
 import 'features/settings/presentation/editor_preferences_controller.dart';
+import 'features/settings/presentation/lock_back_observer.dart';
 import 'features/settings/presentation/theme_preferences_controller.dart';
 import 'features/share_target/data/share_target_service.dart';
 import 'features/share_target/presentation/share_sheet_app.dart';
@@ -44,14 +46,23 @@ class AnchorApp extends ConsumerStatefulWidget {
 
 class _AnchorAppState extends ConsumerState<AnchorApp>
     with WidgetsBindingObserver {
+  /// Answers the back arrow before the app widget does, so it cannot walk past
+  /// the cover. Registered here, above the MaterialApp, which is why it comes
+  /// first.
+  late final LockBackObserver _back = LockBackObserver(
+    () => ref.read(appLockControllerProvider),
+  );
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(_back);
     WidgetsBinding.instance.addObserver(this);
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(_back);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
