@@ -241,59 +241,13 @@ class _AppPinPadState extends ConsumerState<AppPinPad> {
           enabled: !_isLocked && !_isChecking,
           isWrong: _wasWrong,
           onComplete: _submit,
+          onUseDevice: widget.onUseDevice,
         ),
-        if (widget.onUseDevice case final onUseDevice?) ...[
-          const SizedBox(height: AnchorTokens.space16),
-          _DeviceButton(onTap: onUseDevice),
-        ],
         if (widget.footer case final footer?) ...[
-          SizedBox(
-            height: widget.onUseDevice == null
-                ? AnchorTokens.space16
-                : AnchorTokens.space8,
-          ),
+          const SizedBox(height: AnchorTokens.space16),
           footer,
         ],
       ],
-    );
-  }
-}
-
-/// The small way back to the device's own prompt, under the keys.
-class _DeviceButton extends StatelessWidget {
-  const _DeviceButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.anchor;
-    final l10n = context.l10n;
-    return Pressable(
-      style: PressStyle.plain,
-      semanticLabel: l10n.appPinUseFingerprint,
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(AnchorTokens.space8),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: AnchorTokens.space8,
-          children: [
-            Icon(
-              LucideIcons.fingerprint,
-              size: AnchorTokens.sizeIconSmall,
-              color: colors.appMuted,
-            ),
-            Text(
-              l10n.appPinUseFingerprint,
-              style: AppTypography.secondary.copyWith(
-                fontWeight: FontWeight.w600,
-                color: colors.appMuted,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -305,6 +259,7 @@ class AppPinEntry extends StatefulWidget {
     required this.onComplete,
     this.enabled = true,
     this.isWrong = false,
+    this.onUseDevice,
   });
 
   /// Called once four digits are typed, with the dots still full.
@@ -316,6 +271,10 @@ class AppPinEntry extends StatefulWidget {
 
   /// True after a wrong PIN, so the dots nudge once.
   final bool isWrong;
+
+  /// Hands the person back to the device's own prompt. Null when the device is
+  /// no way in, and the keypad's spare corner then stays empty.
+  final VoidCallback? onUseDevice;
 
   @override
   State<AppPinEntry> createState() => _AppPinEntryState();
@@ -350,6 +309,7 @@ class _AppPinEntryState extends State<AppPinEntry> {
           enabled: widget.enabled,
           onDigit: _type,
           onBackspace: _backspace,
+          onUseDevice: widget.onUseDevice,
         ),
       ],
     );
@@ -459,11 +419,16 @@ class PinKeypad extends StatelessWidget {
     required this.onDigit,
     required this.onBackspace,
     this.enabled = true,
+    this.onUseDevice,
   });
 
   final void Function(int digit) onDigit;
   final VoidCallback onBackspace;
   final bool enabled;
+
+  /// Puts the fingerprint key in the corner beside the zero, where the thumb
+  /// that reaches for the zero already rests. Null leaves the corner empty.
+  final VoidCallback? onUseDevice;
 
   /// Bigger than a control, so a thumb finds the key. The scale stops at
   /// 48, which is too small for a keypad.
@@ -494,7 +459,18 @@ class PinKeypad extends StatelessWidget {
             _digit(context, row * 3 + column + 1),
         ],
       [
-        const SizedBox(width: _key),
+        if (onUseDevice case final onUseDevice?)
+          _Key(
+            onTap: enabled ? onUseDevice : null,
+            semanticLabel: context.l10n.appPinUseFingerprint,
+            child: Icon(
+              LucideIcons.fingerprint,
+              size: AnchorTokens.sizeIconLarge,
+              color: colors.appText,
+            ),
+          )
+        else
+          const SizedBox(width: _key),
         _digit(context, 0),
         _Key(
           onTap: enabled ? onBackspace : null,
